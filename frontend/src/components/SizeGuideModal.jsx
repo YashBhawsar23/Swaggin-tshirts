@@ -18,14 +18,14 @@ export function SizeChartTable({ sizeChart = DEFAULT_SIZE_CHART }) {
     if (inches === undefined || inches === null || inches === '') return '—';
     const num = Number(inches);
     if (!Number.isFinite(num)) return '—';
-    return unit === 'in' ? `${num}"` : `${(num * 2.54).toFixed(1)} cm`;
+    return unit === 'in' ? `${num}"` : `${(num * 2.54).toFixed(1)}`;
   };
 
   return (
     <div className='space-y-4'>
-      <div className='flex items-center justify-between'>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
         <p className='text-xs text-[#737373]'>
-          Garment measurements (oversized drop-shoulder silhouette).
+          Garment measurements in {unit === 'in' ? 'inches' : 'centimetres'} (oversized drop-shoulder cut).
         </p>
         <div
           className='inline-flex border border-[#E5E5E5] bg-[#F0EEE9] p-0.5'
@@ -57,33 +57,33 @@ export function SizeChartTable({ sizeChart = DEFAULT_SIZE_CHART }) {
         </div>
       </div>
 
-      <div className='overflow-x-auto border border-[#E5E5E5]'>
-        <table className='w-full text-left text-sm'>
-          <thead className='bg-[#F0EEE9] text-xs uppercase tracking-[0.12em] text-[#737373]'>
+      <div className='border border-[#E5E5E5]'>
+        <table className='w-full text-left text-xs sm:text-sm'>
+          <thead className='bg-[#F0EEE9] text-[10px] sm:text-xs uppercase tracking-[0.1em] text-[#737373]'>
             <tr>
-              <th className='px-4 py-3 font-medium'>Size</th>
-              <th className='px-4 py-3 font-medium'>Chest</th>
-              <th className='px-4 py-3 font-medium'>Shoulder</th>
-              <th className='px-4 py-3 font-medium'>Length</th>
-              <th className='px-4 py-3 font-medium'>Sleeve</th>
+              <th className='px-2.5 sm:px-4 py-2.5 sm:py-3 font-medium'>Size</th>
+              <th className='px-2 sm:px-4 py-2.5 sm:py-3 font-medium'>Chest</th>
+              <th className='px-2 sm:px-4 py-2.5 sm:py-3 font-medium'>Shoulder</th>
+              <th className='px-2 sm:px-4 py-2.5 sm:py-3 font-medium'>Length</th>
+              <th className='px-2 sm:px-4 py-2.5 sm:py-3 font-medium'>Sleeve</th>
             </tr>
           </thead>
           <tbody className='divide-y divide-[#E5E5E5] bg-white'>
             {rows.map((row) => (
               <tr key={row.size}>
-                <td className='px-4 py-3 font-semibold text-[#171717]'>
+                <td className='px-2.5 sm:px-4 py-2.5 sm:py-3 font-semibold text-[#171717]'>
                   {row.size}
                 </td>
-                <td className='px-4 py-3 text-[#171717]'>
+                <td className='px-2 sm:px-4 py-2.5 sm:py-3 text-[#171717]'>
                   {formatMeasure(row.chestInches)}
                 </td>
-                <td className='px-4 py-3 text-[#171717]'>
+                <td className='px-2 sm:px-4 py-2.5 sm:py-3 text-[#171717]'>
                   {formatMeasure(row.shoulderInches)}
                 </td>
-                <td className='px-4 py-3 text-[#171717]'>
+                <td className='px-2 sm:px-4 py-2.5 sm:py-3 text-[#171717]'>
                   {formatMeasure(row.lengthInches)}
                 </td>
-                <td className='px-4 py-3 text-[#171717]'>
+                <td className='px-2 sm:px-4 py-2.5 sm:py-3 text-[#171717]'>
                   {formatMeasure(row.sleeveInches)}
                 </td>
               </tr>
@@ -115,7 +115,7 @@ const SizeGuideModal = ({ isOpen, onClose, productName, sizeChart }) => {
       aria-labelledby='size-guide-title'
     >
       <div className='fixed inset-0 bg-black/50' onClick={onClose} />
-      <div className='relative z-10 w-full max-w-2xl border border-[#E5E5E5] bg-[#FAF9F6] p-6 shadow-xl'>
+      <div className='relative z-10 w-full max-w-2xl border border-[#E5E5E5] bg-[#FAF9F6] p-5 sm:p-6 shadow-xl'>
         <div className='flex items-start justify-between border-b border-[#E5E5E5] pb-4 mb-5'>
           <div>
             <p className='text-[11px] uppercase tracking-[0.16em] text-[#737373]'>

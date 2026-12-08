@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import Meta from '../components/Meta';
 import ProductCard from '../components/ProductCard';
 import Message from '../components/Message';
@@ -44,7 +45,7 @@ const ShopScreen = () => {
         canonicalPath='/shop'
       />
 
-      <div className='flex flex-col gap-6 border-b border-[#E5E5E5] pb-8 md:flex-row md:items-end md:justify-between'>
+      <div className='flex flex-col gap-5 border-b border-[#E5E5E5] pb-7 md:flex-row md:items-end md:justify-between'>
         <div>
           <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
             {keyword ? `Search results for "${keyword}"` : 'Drop 001 Collection'}
@@ -52,9 +53,10 @@ const ShopScreen = () => {
           <h1 className='mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
             {keyword ? 'SEARCH RESULTS' : 'OVERSIZED T-SHIRTS'}
           </h1>
-          <p className='mt-2 text-sm text-[#737373]'>
-            {data?.total ?? products.length} piece
-            {(data?.total ?? products.length) === 1 ? '' : 's'} available
+          <p className='mt-1.5 text-sm text-[#737373]'>
+            {data?.total ?? products.length}{' '}
+            {(data?.total ?? products.length) === 1 ? 'piece' : 'pieces'}{' '}
+            available
           </p>
         </div>
 
@@ -103,7 +105,7 @@ const ShopScreen = () => {
               value={sort}
               onChange={(e) => handleSortChange(e.target.value)}
               aria-label='Sort products'
-              className='border border-[#E5E5E5] bg-white px-3 py-2 text-xs font-medium text-[#171717] focus:border-[#171717] focus:outline-none'
+              className='h-10 border border-[#E5E5E5] bg-white px-3 text-xs font-medium text-[#171717] focus:border-[#171717] focus:outline-none'
             >
               <option value='newest'>Newest</option>
               <option value='price_asc'>Price: Low to High</option>
@@ -113,7 +115,7 @@ const ShopScreen = () => {
         </div>
       </div>
 
-      <div className='mt-10'>
+      <div className='mt-8'>
         {isLoading ? (
           <ProductGridSkeleton count={5} />
         ) : error ? (
@@ -121,20 +123,21 @@ const ShopScreen = () => {
             {error?.data?.message || 'Error loading products.'}
           </Message>
         ) : products.length === 0 ? (
-          <div className='py-16 text-center space-y-4'>
+          <div className='border border-[#E5E5E5] bg-white px-6 py-16 text-center space-y-4'>
             <p className='text-base text-[#737373]'>
               No products matched your query.
             </p>
             <Link
               to='/shop'
-              className='inline-block bg-[#171717] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]'
+              className='inline-flex items-center gap-2 bg-[#171717] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]'
             >
-              Reset View
+              View All Drop 001
+              <ArrowRight className='h-4 w-4' />
             </Link>
           </div>
         ) : (
           <>
-            <div className='grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-7'>
+            <div className='grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-5'>
               {products.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}

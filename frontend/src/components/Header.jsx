@@ -60,6 +60,17 @@ const Header = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
   const handleLogout = async () => {
     try {
       await logoutApiCall().unwrap();
@@ -91,215 +102,216 @@ const Header = () => {
   const navLinkClass = ({ isActive }) =>
     `text-xs uppercase tracking-[0.16em] transition-colors ${
       isActive
-        ? 'text-[#171717] font-semibold underline underline-offset-8 decoration-[#C6F432] decoration-2'
+        ? 'text-[#171717] font-semibold underline underline-offset-8 decoration-[#171717] decoration-[1.5px]'
         : 'text-[#737373] hover:text-[#171717]'
     }`;
 
   return (
-    <header className='sticky top-0 z-40 border-b border-[#E5E5E5] bg-[#FAF9F6]/95 backdrop-blur-sm'>
-      {storeConfig?.announcement?.enabled && storeConfig?.announcement?.text && (
-        <div className='bg-[#171717] px-4 py-2 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-[#FAF9F6]'>
-          <span>{storeConfig.announcement.text}</span>
-        </div>
-      )}
-
-      <div className='mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8'>
-        {/* Left: Mobile menu toggle + Desktop Nav */}
-        <div className='flex items-center gap-6'>
-          <button
-            type='button'
-            onClick={() => setMobileMenuOpen(true)}
-            className='inline-flex items-center justify-center p-2 -ml-2 text-[#171717] md:hidden'
-            aria-label='Open navigation menu'
-            aria-expanded={mobileMenuOpen}
-          >
-            <Menu className='h-5 w-5' />
-          </button>
-
-          <nav aria-label='Primary' className='hidden md:flex items-center gap-7'>
-            <NavLink to='/' end className={navLinkClass}>
-              Home
-            </NavLink>
-            <NavLink to='/shop' className={navLinkClass}>
-              Shop
-            </NavLink>
-            {activeCategories.length > 1 &&
-              activeCategories.map((cat) => (
-                <NavLink
-                  key={cat._id}
-                  to={`/shop?category=${cat.slug}`}
-                  className={navLinkClass}
-                >
-                  {cat.name}
-                </NavLink>
-              ))}
-            <NavLink to='/about' className={navLinkClass}>
-              About Us
-            </NavLink>
-          </nav>
-        </div>
-
-        {/* Center: Swaggin Wordmark */}
-        <Link
-          to='/'
-          className='font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.22em] text-[#171717] hover:opacity-80'
-        >
-          SWAGGIN
-        </Link>
-
-        {/* Right: Actions */}
-        <div className='flex items-center gap-3 sm:gap-5'>
-          <button
-            type='button'
-            onClick={() => setSearchOpen((prev) => !prev)}
-            className='hidden sm:inline-flex items-center justify-center p-1.5 text-[#171717] hover:text-[#737373]'
-            aria-label='Toggle search'
-            aria-expanded={searchOpen}
-          >
-            <Search className='h-4 w-4' />
-          </button>
-
-          <Link
-            to='/wishlist'
-            className='relative inline-flex items-center justify-center p-1.5 text-[#171717] hover:text-[#737373]'
-            aria-label={`Wishlist (${wishlistCount} items)`}
-          >
-            <Heart className='h-4 w-4' />
-            {wishlistCount > 0 && (
-              <span className='absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center bg-[#C6F432] px-1 text-[10px] font-bold text-[#171717]'>
-                {wishlistCount}
-              </span>
-            )}
-          </Link>
-
-          {/* User Account */}
-          {userInfo ? (
-            <div className='relative hidden sm:block' ref={accountRef}>
-              <button
-                type='button'
-                onClick={() => setAccountMenuOpen((prev) => !prev)}
-                className='inline-flex items-center gap-1.5 py-1.5 text-xs uppercase tracking-[0.12em] text-[#171717] hover:text-[#737373]'
-                aria-expanded={accountMenuOpen}
-                aria-haspopup='menu'
-              >
-                <User className='h-4 w-4' />
-                <span className='hidden lg:inline max-w-[110px] truncate'>
-                  {userInfo.name.split(' ')[0]}
-                </span>
-                <ChevronDown className='h-3 w-3' />
-              </button>
-
-              {accountMenuOpen && (
-                <div
-                  role='menu'
-                  className='absolute right-0 mt-2 w-52 border border-[#E5E5E5] bg-white py-1.5 shadow-sm z-50'
-                >
-                  <div className='border-b border-[#E5E5E5] px-4 py-2'>
-                    <p className='text-xs font-semibold text-[#171717] truncate'>
-                      {userInfo.name}
-                    </p>
-                    <p className='text-[11px] text-[#737373] truncate'>
-                      {userInfo.email}
-                    </p>
-                  </div>
-                  <Link
-                    to='/profile'
-                    role='menuitem'
-                    onClick={() => setAccountMenuOpen(false)}
-                    className='block px-4 py-2 text-xs text-[#171717] hover:bg-[#F0EEE9]'
-                  >
-                    Account & Orders
-                  </Link>
-                  <Link
-                    to='/wishlist'
-                    role='menuitem'
-                    onClick={() => setAccountMenuOpen(false)}
-                    className='block px-4 py-2 text-xs text-[#171717] hover:bg-[#F0EEE9]'
-                  >
-                    Saved Wishlist
-                  </Link>
-                  {userInfo.isAdmin && (
-                    <Link
-                      to='/admin'
-                      role='menuitem'
-                      onClick={() => setAccountMenuOpen(false)}
-                      className='flex items-center gap-2 border-t border-[#E5E5E5] px-4 py-2 text-xs font-semibold text-[#171717] hover:bg-[#C6F432]/25'
-                    >
-                      <Shield className='h-3.5 w-3.5' />
-                      Admin Dashboard
-                    </Link>
-                  )}
-                  <button
-                    type='button'
-                    role='menuitem'
-                    onClick={handleLogout}
-                    className='flex w-full items-center gap-2 border-t border-[#E5E5E5] px-4 py-2 text-left text-xs text-[#DC2626] hover:bg-[#F0EEE9]'
-                  >
-                    <LogOut className='h-3.5 w-3.5' />
-                    Sign Out
-                  </button>
-                </div>
-              )}
+    <>
+      <header className='sticky top-0 z-40 border-b border-[#E5E5E5] bg-[#FAF9F6]/95 backdrop-blur-sm'>
+        {storeConfig?.announcement?.enabled &&
+          storeConfig?.announcement?.text && (
+            <div className='bg-[#171717] px-3 py-2 text-center text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.18em] text-[#FAF9F6] truncate'>
+              <span>{storeConfig.announcement.text}</span>
             </div>
-          ) : (
-            <Link
-              to='/login'
-              className='hidden sm:inline-flex items-center gap-1.5 p-1.5 text-xs uppercase tracking-[0.12em] text-[#171717] hover:text-[#737373]'
-              aria-label='Sign in'
-            >
-              <User className='h-4 w-4' />
-            </Link>
           )}
 
-          {/* Shopping Bag */}
-          <Link
-            to='/cart'
-            className='relative inline-flex items-center gap-1.5 p-1.5 text-[#171717] hover:text-[#737373]'
-            aria-label={`Shopping bag (${bagCount} items)`}
-          >
-            <ShoppingBag className='h-4 w-4' />
-            <span className='flex h-4 min-w-[16px] items-center justify-center bg-[#171717] px-1 text-[10px] font-semibold text-[#FAF9F6]'>
-              {bagCount}
-            </span>
-          </Link>
-        </div>
-      </div>
-
-      {/* Expandable Compact Search Bar */}
-      {searchOpen && (
-        <div className='border-t border-[#E5E5E5] bg-[#FAF9F6] px-4 py-3'>
-          <form
-            onSubmit={handleSearchSubmit}
-            className='mx-auto flex max-w-xl items-center gap-2'
-          >
-            <input
-              type='search'
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder='Search Drop 001 oversized tees...'
-              aria-label='Search products'
-              className='w-full border border-[#E5E5E5] bg-white px-3.5 py-2 text-sm text-[#171717] placeholder:text-[#737373] focus:border-[#171717] focus:outline-none'
-              autoFocus
-            />
-            <button
-              type='submit'
-              className='bg-[#171717] px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF9F6] hover:bg-[#2a2a2a]'
-            >
-              Search
-            </button>
+        <div className='mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8'>
+          {/* Left: Mobile menu toggle + Desktop Nav */}
+          <div className='flex items-center gap-6'>
             <button
               type='button'
-              onClick={() => setSearchOpen(false)}
-              className='p-2 text-[#737373] hover:text-[#171717]'
-              aria-label='Close search'
+              onClick={() => setMobileMenuOpen(true)}
+              className='inline-flex items-center justify-center p-2 -ml-2 text-[#171717] md:hidden'
+              aria-label='Open navigation menu'
+              aria-expanded={mobileMenuOpen}
             >
-              <X className='h-4 w-4' />
+              <Menu className='h-5 w-5' />
             </button>
-          </form>
-        </div>
-      )}
 
-      {/* Mobile Navigation Drawer */}
+            <nav aria-label='Primary' className='hidden md:flex items-center gap-7'>
+              <NavLink to='/' end className={navLinkClass}>
+                Home
+              </NavLink>
+              <NavLink to='/shop' className={navLinkClass}>
+                Shop
+              </NavLink>
+              {activeCategories.length > 1 &&
+                activeCategories.map((cat) => (
+                  <NavLink
+                    key={cat._id}
+                    to={`/shop?category=${cat.slug}`}
+                    className={navLinkClass}
+                  >
+                    {cat.name}
+                  </NavLink>
+                ))}
+              <NavLink to='/about' className={navLinkClass}>
+                About Us
+              </NavLink>
+            </nav>
+          </div>
+
+          {/* Center: Swaggin Wordmark */}
+          <Link
+            to='/'
+            className='font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.22em] text-[#171717] hover:opacity-80'
+          >
+            SWAGGIN
+          </Link>
+
+          {/* Right: Unified Actions */}
+          <div className='flex items-center gap-2.5 sm:gap-4'>
+            <button
+              type='button'
+              onClick={() => setSearchOpen((prev) => !prev)}
+              className='hidden sm:inline-flex items-center justify-center p-1.5 text-[#171717] hover:text-[#737373]'
+              aria-label='Toggle search'
+              aria-expanded={searchOpen}
+            >
+              <Search className='h-4 w-4' />
+            </button>
+
+            <Link
+              to='/wishlist'
+              className='relative inline-flex items-center justify-center p-1.5 text-[#171717] hover:text-[#737373]'
+              aria-label={`Wishlist (${wishlistCount} items)`}
+            >
+              <Heart className='h-4 w-4' />
+              {wishlistCount > 0 && (
+                <span className='absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center bg-[#171717] px-1 text-[10px] font-semibold text-[#FAF9F6]'>
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            {userInfo ? (
+              <div className='relative hidden sm:block' ref={accountRef}>
+                <button
+                  type='button'
+                  onClick={() => setAccountMenuOpen((prev) => !prev)}
+                  className='inline-flex items-center gap-1.5 py-1.5 text-xs uppercase tracking-[0.12em] text-[#171717] hover:text-[#737373]'
+                  aria-expanded={accountMenuOpen}
+                  aria-haspopup='menu'
+                >
+                  <User className='h-4 w-4' />
+                  <span className='hidden lg:inline max-w-[110px] truncate'>
+                    {userInfo.name.split(' ')[0]}
+                  </span>
+                  <ChevronDown className='h-3 w-3' />
+                </button>
+
+                {accountMenuOpen && (
+                  <div
+                    role='menu'
+                    className='absolute right-0 mt-2 w-52 border border-[#E5E5E5] bg-white py-1.5 shadow-sm z-50'
+                  >
+                    <div className='border-b border-[#E5E5E5] px-4 py-2'>
+                      <p className='text-xs font-semibold text-[#171717] truncate'>
+                        {userInfo.name}
+                      </p>
+                      <p className='text-[11px] text-[#737373] truncate'>
+                        {userInfo.email}
+                      </p>
+                    </div>
+                    <Link
+                      to='/profile'
+                      role='menuitem'
+                      onClick={() => setAccountMenuOpen(false)}
+                      className='block px-4 py-2 text-xs text-[#171717] hover:bg-[#F0EEE9]'
+                    >
+                      Account &amp; Orders
+                    </Link>
+                    <Link
+                      to='/wishlist'
+                      role='menuitem'
+                      onClick={() => setAccountMenuOpen(false)}
+                      className='block px-4 py-2 text-xs text-[#171717] hover:bg-[#F0EEE9]'
+                    >
+                      Saved Wishlist
+                    </Link>
+                    {userInfo.isAdmin && (
+                      <Link
+                        to='/admin'
+                        role='menuitem'
+                        onClick={() => setAccountMenuOpen(false)}
+                        className='flex items-center gap-2 border-t border-[#E5E5E5] px-4 py-2 text-xs font-semibold text-[#171717] hover:bg-[#F0EEE9]'
+                      >
+                        <Shield className='h-3.5 w-3.5' />
+                        Admin Dashboard
+                      </Link>
+                    )}
+                    <button
+                      type='button'
+                      role='menuitem'
+                      onClick={handleLogout}
+                      className='flex w-full items-center gap-2 border-t border-[#E5E5E5] px-4 py-2 text-left text-xs text-[#DC2626] hover:bg-[#F0EEE9]'
+                    >
+                      <LogOut className='h-3.5 w-3.5' />
+                      Sign Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                to='/login'
+                className='hidden sm:inline-flex items-center gap-1.5 p-1.5 text-xs uppercase tracking-[0.12em] text-[#171717] hover:text-[#737373]'
+                aria-label='Sign in'
+              >
+                <User className='h-4 w-4' />
+              </Link>
+            )}
+
+            <Link
+              to='/cart'
+              className='relative inline-flex items-center gap-1.5 p-1.5 text-[#171717] hover:text-[#737373]'
+              aria-label={`Shopping bag (${bagCount} items)`}
+            >
+              <ShoppingBag className='h-4 w-4' />
+              <span className='flex h-4 min-w-[16px] items-center justify-center bg-[#171717] px-1 text-[10px] font-semibold text-[#FAF9F6]'>
+                {bagCount}
+              </span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Expandable Compact Search Bar */}
+        {searchOpen && (
+          <div className='border-t border-[#E5E5E5] bg-[#FAF9F6] px-4 py-3'>
+            <form
+              onSubmit={handleSearchSubmit}
+              className='mx-auto flex max-w-xl items-center gap-2'
+            >
+              <input
+                type='search'
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder='Search Drop 001 oversized tees...'
+                aria-label='Search products'
+                className='w-full border border-[#E5E5E5] bg-white px-3.5 py-2 text-sm text-[#171717] placeholder:text-[#737373] focus:border-[#171717] focus:outline-none'
+                autoFocus
+              />
+              <button
+                type='submit'
+                className='bg-[#171717] px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF9F6] hover:bg-[#2a2a2a]'
+              >
+                Search
+              </button>
+              <button
+                type='button'
+                onClick={() => setSearchOpen(false)}
+                className='p-2 text-[#737373] hover:text-[#171717]'
+                aria-label='Close search'
+              >
+                <X className='h-4 w-4' />
+              </button>
+            </form>
+          </div>
+        )}
+      </header>
+
+      {/* Mobile Navigation Drawer rendered outside sticky backdrop-filter header */}
       {mobileMenuOpen && (
         <div
           className='fixed inset-0 z-50 flex md:hidden'
@@ -308,13 +320,13 @@ const Header = () => {
           aria-label='Mobile navigation'
         >
           <div
-            className='fixed inset-0 bg-black/40'
+            className='fixed inset-0 bg-black/50'
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className='relative z-10 flex w-80 max-w-[85vw] flex-col justify-between bg-[#FAF9F6] p-6 shadow-xl'>
+          <div className='relative z-10 flex h-full w-80 max-w-[85vw] flex-col justify-between bg-[#FAF9F6] p-6 shadow-2xl overflow-y-auto'>
             <div>
               <div className='flex items-center justify-between border-b border-[#E5E5E5] pb-4'>
-                <span className='font-display text-lg font-bold uppercase tracking-[0.22em]'>
+                <span className='font-display text-lg font-bold uppercase tracking-[0.22em] text-[#171717]'>
                   SWAGGIN
                 </span>
                 <button
@@ -334,7 +346,7 @@ const Header = () => {
                   onChange={(e) => setKeyword(e.target.value)}
                   placeholder='Search tees...'
                   aria-label='Search products'
-                  className='w-full border border-[#E5E5E5] bg-white px-3 py-2 text-sm focus:border-[#171717] focus:outline-none'
+                  className='w-full border border-[#E5E5E5] bg-white px-3 py-2 text-sm text-[#171717] focus:border-[#171717] focus:outline-none'
                 />
                 <button
                   type='submit'
@@ -345,59 +357,59 @@ const Header = () => {
                 </button>
               </form>
 
-              <nav className='mt-6 flex flex-col gap-1'>
+              <nav className='mt-6 flex flex-col'>
                 <Link
                   to='/'
                   onClick={() => setMobileMenuOpen(false)}
-                  className='py-3 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
+                  className='py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
                 >
                   Home
                 </Link>
                 <Link
                   to='/shop'
                   onClick={() => setMobileMenuOpen(false)}
-                  className='py-3 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
+                  className='py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
                 >
                   Shop Drop 001
                 </Link>
                 <Link
                   to='/about'
                   onClick={() => setMobileMenuOpen(false)}
-                  className='py-3 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
+                  className='py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
                 >
                   About Us
                 </Link>
                 <Link
                   to='/size-guide'
                   onClick={() => setMobileMenuOpen(false)}
-                  className='py-3 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
+                  className='py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
                 >
                   Size Guide
                 </Link>
                 <Link
                   to='/wishlist'
                   onClick={() => setMobileMenuOpen(false)}
-                  className='py-3 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
+                  className='py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
                 >
                   Wishlist ({wishlistCount})
                 </Link>
                 <Link
                   to='/cart'
                   onClick={() => setMobileMenuOpen(false)}
-                  className='py-3 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
+                  className='py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-[#171717] border-b border-[#E5E5E5]'
                 >
                   Shopping Bag ({bagCount})
                 </Link>
               </nav>
             </div>
 
-            <div className='border-t border-[#E5E5E5] pt-4 space-y-2'>
+            <div className='border-t border-[#E5E5E5] pt-4 space-y-2.5'>
               {userInfo ? (
                 <>
                   <Link
                     to='/profile'
                     onClick={() => setMobileMenuOpen(false)}
-                    className='block w-full border border-[#171717] px-4 py-2.5 text-center text-xs font-medium uppercase tracking-[0.14em] text-[#171717]'
+                    className='block w-full border border-[#171717] bg-white px-4 py-2.5 text-center text-xs font-medium uppercase tracking-[0.14em] text-[#171717]'
                   >
                     My Account ({userInfo.name.split(' ')[0]})
                   </Link>
@@ -405,7 +417,7 @@ const Header = () => {
                     <Link
                       to='/admin'
                       onClick={() => setMobileMenuOpen(false)}
-                      className='block w-full bg-[#C6F432] px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#171717]'
+                      className='block w-full bg-[#171717] px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6]'
                     >
                       Admin Dashboard
                     </Link>
@@ -431,7 +443,7 @@ const Header = () => {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 };
 

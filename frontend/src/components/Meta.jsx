@@ -4,16 +4,18 @@ const Meta = ({
   title = 'SWAGGIN — Wear Your Vibe | Indian Streetwear',
   description = 'Swaggin is an independent Indian streetwear label launching Drop 001: heavyweight oversized T-shirts engineered for everyday urban style.',
   canonicalPath = '',
-  ogImage = '/images/campaign/hero-desktop.svg',
+  ogImage = '',
   ogType = 'website',
   structuredData = null,
 }) => {
   const origin =
     typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
   const canonicalUrl = canonicalPath ? `${origin}${canonicalPath}` : origin;
-  const fullOgImage = ogImage?.startsWith('http')
-    ? ogImage
-    : `${origin}${ogImage}`;
+  const fullOgImage = ogImage
+    ? ogImage.startsWith('http')
+      ? ogImage
+      : `${origin}${ogImage}`
+    : '';
 
   return (
     <Helmet>
@@ -24,7 +26,7 @@ const Meta = ({
       <meta property='og:description' content={description} />
       <meta property='og:type' content={ogType} />
       <meta property='og:url' content={canonicalUrl} />
-      <meta property='og:image' content={fullOgImage} />
+      {fullOgImage && <meta property='og:image' content={fullOgImage} />}
       <meta name='twitter:card' content='summary_large_image' />
       <meta name='twitter:title' content={title} />
       <meta name='twitter:description' content={description} />

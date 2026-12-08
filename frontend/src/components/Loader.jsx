@@ -15,10 +15,10 @@ const Loader = ({ label = 'Loading...' }) => {
 
 export const ProductGridSkeleton = ({ count = 5 }) => {
   return (
-    <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8'>
+    <div className='grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-5'>
       {Array.from({ length: count }).map((_, idx) => (
         <div key={idx} className='animate-pulse space-y-3'>
-          <div className='aspect-[3/4] w-full bg-[#F0EEE9]' />
+          <div className='aspect-[2/3] w-full bg-[#F0EEE9]' />
           <div className='h-4 w-3/4 bg-[#F0EEE9]' />
           <div className='h-3 w-1/3 bg-[#F0EEE9]' />
         </div>

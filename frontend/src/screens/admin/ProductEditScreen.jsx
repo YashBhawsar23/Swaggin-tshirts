@@ -51,14 +51,7 @@ const ProductEditScreen = () => {
   const [isActive, setIsActive] = useState(true);
   const [seoTitle, setSeoTitle] = useState('');
   const [seoDescription, setSeoDescription] = useState('');
-  const [images, setImages] = useState([
-    {
-      url: '/images/products/midnight-oversized-tee-front.svg',
-      alt: '',
-      isPrimary: true,
-      sortOrder: 0,
-    },
-  ]);
+  const [images, setImages] = useState([]);
   const [variants, setVariants] = useState([{ ...emptyVariant }]);
   const [attributes, setAttributes] = useState({
     fit: 'Oversized Boxy Fit',

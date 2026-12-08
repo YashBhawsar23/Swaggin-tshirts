@@ -5,6 +5,8 @@ import AdminLayout from '../../components/AdminLayout';
 import Meta from '../../components/Meta';
 import Loader from '../../components/Loader';
 import Message from '../../components/Message';
+import ProductImage from '../../components/ProductImage';
+import { resolveProductCardImages } from '../../config/imageConfig';
 import { formatINR } from '../../utils/currency';
 import {
   useGetProductsQuery,
@@ -74,11 +76,13 @@ const ProductListScreen = () => {
                   <tr key={product._id}>
                     <td className='px-4 py-3.5'>
                       <div className='flex items-center gap-3'>
-                        <img
-                          src={product.primaryImage}
-                          alt={product.name}
-                          className='h-12 w-10 border border-[#E5E5E5] object-cover bg-[#F0EEE9]'
-                        />
+                        <div className='h-14 w-10 shrink-0 overflow-hidden border border-[#E5E5E5] bg-[#F0EEE9]'>
+                          <ProductImage
+                            image={resolveProductCardImages(product).primary}
+                            compact
+                            fallbackLabel='TEE'
+                          />
+                        </div>
                         <div>
                           <p className='font-semibold text-[#171717]'>
                             {product.name}

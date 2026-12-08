@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Heart, Trash2, ShoppingBag } from 'lucide-react';
+import { Heart, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Meta from '../components/Meta';
 import Loader from '../components/Loader';
+import ProductCardImage from '../components/ProductCardImage';
+import { resolveProductCardImages } from '../config/imageConfig';
 import { formatINR } from '../utils/currency';
 import { addToCart } from '../slices/cartSlice';
 import { toggleGuestWishlistId, setWishlistIds } from '../slices/wishlistSlice';
@@ -16,8 +18,19 @@ import {
 import { setCredentials } from '../slices/authSlice';
 
 const WishlistCard = ({ product, onRemove, onMoveToBag }) => {
-  const activeVariants = (product.variants || []).filter(
+  const allActiveVariants = (product.variants || []).filter(
     (v) => v.isActive && v.stock > 0
+  );
+  const preferredColorVariants = product.defaultColor
+    ? allActiveVariants.filter((v) => v.color === product.defaultColor)
+    : allActiveVariants;
+  const activeVariants = Array.from(
+    (preferredColorVariants.length > 0 ? preferredColorVariants : allActiveVariants)
+      .reduce((map, variant) => {
+        if (!map.has(variant.size)) map.set(variant.size, variant);
+        return map;
+      }, new Map())
+      .values()
   );
   const [selectedVariantId, setSelectedVariantId] = useState(
     activeVariants[0]?._id || ''
@@ -26,29 +39,40 @@ const WishlistCard = ({ product, onRemove, onMoveToBag }) => {
   const selectedVariant = activeVariants.find(
     (v) => v._id === selectedVariantId
   );
-  const primaryImg =
-    product.images?.find((img) => img.isPrimary)?.url ||
-    product.images?.[0]?.url ||
-    product.primaryImage;
+  const { primary, secondary } = resolveProductCardImages(product);
 
   return (
-    <div className='border border-[#E5E5E5] bg-white p-4 flex flex-col justify-between gap-4'>
+    <article className='group flex h-full flex-col justify-between gap-3'>
       <div>
-        <Link
-          to={`/product/${product.slug || product._id}`}
-          className='block aspect-[3/4] overflow-hidden bg-[#F0EEE9] border border-[#E5E5E5]'
-        >
-          <img
-            src={primaryImg}
-            alt={product.name}
-            className='h-full w-full object-cover'
-          />
-        </Link>
-
-        <div className='mt-3 space-y-1'>
+        <div className='relative overflow-hidden border border-[#E5E5E5] bg-[#ECE9E2]'>
           <Link
             to={`/product/${product.slug || product._id}`}
-            className='font-display text-base font-semibold text-[#171717] hover:underline'
+            className='block h-full w-full'
+          >
+            <ProductCardImage
+              primaryImage={primary}
+              secondaryImage={secondary}
+              productName={product.name}
+            />
+          </Link>
+
+          <button
+            type='button'
+            onClick={() => onRemove(product._id)}
+            aria-label={`Remove ${product.name} from wishlist`}
+            className='absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-white/90 text-[#171717] transition-colors hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626]'
+          >
+            <Trash2 className='h-3.5 w-3.5' />
+          </button>
+        </div>
+
+        <div className='mt-3 space-y-1'>
+          <p className='text-[10px] uppercase tracking-[0.14em] text-[#737373]'>
+            {product.attributes?.fit || 'Oversized Fit'}
+          </p>
+          <Link
+            to={`/product/${product.slug || product._id}`}
+            className='block font-display text-sm sm:text-base font-semibold text-[#171717] hover:underline underline-offset-4'
           >
             {product.name}
           </Link>
@@ -58,27 +82,32 @@ const WishlistCard = ({ product, onRemove, onMoveToBag }) => {
         </div>
       </div>
 
-      <div className='space-y-2.5'>
+      <div className='space-y-2.5 pt-1'>
         {activeVariants.length > 0 ? (
           <>
-            <select
-              value={selectedVariantId}
-              onChange={(e) => setSelectedVariantId(e.target.value)}
-              aria-label={`Select size for ${product.name}`}
-              className='w-full border border-[#E5E5E5] bg-white px-3 py-2 text-xs font-medium text-[#171717]'
-            >
-              {activeVariants.map((v) => (
-                <option key={v._id} value={v._id}>
+            <div className='flex flex-wrap gap-1.5' role='radiogroup' aria-label={`Select size for ${product.name}`}>
+              {activeVariants.slice(0, 6).map((v) => (
+                <button
+                  key={v._id}
+                  type='button'
+                  onClick={() => setSelectedVariantId(v._id)}
+                  aria-checked={selectedVariantId === v._id}
+                  role='radio'
+                  className={`border px-2.5 py-1 text-[11px] font-semibold uppercase transition-colors ${
+                    selectedVariantId === v._id
+                      ? 'border-[#171717] bg-[#171717] text-[#FAF9F6]'
+                      : 'border-[#E5E5E5] bg-white text-[#171717] hover:border-[#171717]'
+                  }`}
+                >
                   {v.size}
-                  {v.colorName ? ` — ${v.colorName}` : ''} ({v.stock} left)
-                </option>
+                </button>
               ))}
-            </select>
+            </div>
 
             <button
               type='button'
               onClick={() => onMoveToBag(product, selectedVariant)}
-              className='flex w-full items-center justify-center gap-2 bg-[#171717] py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] hover:bg-[#2a2a2a]'
+              className='flex h-10 w-full items-center justify-center gap-2 bg-[#171717] text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] transition-colors hover:bg-[#2a2a2a]'
             >
               <ShoppingBag className='h-3.5 w-3.5' />
               Move to Bag
@@ -89,17 +118,8 @@ const WishlistCard = ({ product, onRemove, onMoveToBag }) => {
             Currently Sold Out
           </p>
         )}
-
-        <button
-          type='button'
-          onClick={() => onRemove(product._id)}
-          className='flex w-full items-center justify-center gap-1.5 border border-[#E5E5E5] py-2 text-xs text-[#737373] hover:text-[#DC2626]'
-        >
-          <Trash2 className='h-3.5 w-3.5' />
-          Remove
-        </button>
       </div>
-    </div>
+    </article>
   );
 };
 
@@ -108,14 +128,12 @@ const WishlistScreen = () => {
   const { userInfo } = useSelector((state) => state.auth);
   const { productIds: guestWishlist } = useSelector((state) => state.wishlist);
 
-  const {
-    data: authWishlist,
-    isLoading: loadingAuth,
-  } = useGetWishlistQuery(undefined, { skip: !userInfo });
-  const {
-    data: allProductsData,
-    isLoading: loadingProducts,
-  } = useGetProductsQuery({}, { skip: Boolean(userInfo) });
+  const { data: authWishlist, isLoading: loadingAuth } = useGetWishlistQuery(
+    undefined,
+    { skip: !userInfo }
+  );
+  const { data: allProductsData, isLoading: loadingProducts } =
+    useGetProductsQuery({}, { skip: Boolean(userInfo) });
 
   const [removeWishlistApi] = useRemoveWishlistApiMutation();
 
@@ -146,10 +164,7 @@ const WishlistScreen = () => {
       toast.error('Please select a size');
       return;
     }
-    const imgUrl =
-      variant.images?.[0]?.url ||
-      product.images?.[0]?.url ||
-      product.primaryImage;
+    const { primary } = resolveProductCardImages(product);
     dispatch(
       addToCart({
         productId: product._id,
@@ -157,7 +172,7 @@ const WishlistScreen = () => {
         sku: variant.sku,
         slug: product.slug,
         name: product.name,
-        image: imgUrl,
+        image: primary?.src || '',
         size: variant.size,
         sizeSystem: variant.sizeSystem,
         colorName: variant.colorName,
@@ -187,23 +202,28 @@ const WishlistScreen = () => {
       {isLoading ? (
         <Loader label='Loading wishlist...' />
       ) : items.length === 0 ? (
-        <div className='mt-10 border border-[#E5E5E5] bg-white px-6 py-16 text-center space-y-4'>
-          <Heart className='mx-auto h-10 w-10 text-[#737373]' />
-          <h2 className='font-display text-xl font-semibold text-[#171717]'>
-            No saved items yet
-          </h2>
-          <p className='text-sm text-[#737373]'>
-            Tap the heart icon on any oversized tee to save it here.
-          </p>
+        <div className='mt-8 border border-[#E5E5E5] bg-white px-6 py-20 text-center space-y-5'>
+          <div className='mx-auto flex h-12 w-12 items-center justify-center border border-[#E5E5E5] bg-[#FAF9F6]'>
+            <Heart className='h-5 w-5 text-[#171717]' strokeWidth={1.5} />
+          </div>
+          <div className='space-y-1.5'>
+            <h2 className='font-display text-xl font-semibold uppercase tracking-tight text-[#171717]'>
+              No saved items yet
+            </h2>
+            <p className='text-sm text-[#737373]'>
+              Tap the heart icon on any oversized tee to save it here.
+            </p>
+          </div>
           <Link
             to='/shop'
-            className='inline-block bg-[#171717] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]'
+            className='inline-flex items-center gap-2 bg-[#171717] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6] hover:bg-[#2a2a2a]'
           >
             Explore Drop 001
+            <ArrowRight className='h-4 w-4' />
           </Link>
         </div>
       ) : (
-        <div className='mt-8 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4'>
+        <div className='mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6'>
           {items.map((product) => (
             <WishlistCard
               key={product._id}

@@ -1,14 +1,20 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Trash2, Heart, ShoppingBag, ArrowRight } from 'lucide-react';
+import {
+  Trash2,
+  Heart,
+  ShoppingBag,
+  ArrowRight,
+  Minus,
+  Plus,
+} from 'lucide-react';
 import { toast } from 'react-toastify';
 import Meta from '../components/Meta';
 import CheckoutSteps from '../components/CheckoutSteps';
+import ProductImage from '../components/ProductImage';
+import { resolveProductCardImages } from '../config/imageConfig';
 import { formatINR } from '../utils/currency';
-import {
-  updateCartItemQty,
-  removeFromCart,
-} from '../slices/cartSlice';
+import { updateCartItemQty, removeFromCart } from '../slices/cartSlice';
 import { toggleGuestWishlistId, setWishlistIds } from '../slices/wishlistSlice';
 import { useToggleWishlistApiMutation } from '../slices/usersApiSlice';
 import { useGetStoreConfigQuery } from '../slices/storeApiSlice';
@@ -33,6 +39,11 @@ const CartScreen = () => {
   const freeThreshold =
     storeConfig?.shipping?.freeShippingThresholdPaise ?? 99900;
   const remainingForFreeShipping = Math.max(0, freeThreshold - itemsPricePaise);
+  const shippingProgress = Math.min(
+    100,
+    Math.round((itemsPricePaise / freeThreshold) * 100)
+  );
+  const totalCount = cartItems.reduce((a, c) => a + c.qty, 0);
 
   const handleMoveToWishlist = async (item) => {
     const alreadyWishlisted = userInfo
@@ -67,20 +78,29 @@ const CartScreen = () => {
   };
 
   return (
-    <div className='mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8'>
+    <div className='mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8'>
       <Meta title='Shopping Bag | SWAGGIN' canonicalPath='/cart' />
 
-      <CheckoutSteps currentStep={1} />
+      {cartItems.length > 0 && <CheckoutSteps currentStep={1} />}
 
-      <h1 className='font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
-        Shopping Bag
-      </h1>
+      <div className='flex items-baseline justify-between border-b border-[#E5E5E5] pb-5'>
+        <h1 className='font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
+          Shopping Bag
+        </h1>
+        {cartItems.length > 0 && (
+          <span className='text-xs uppercase tracking-[0.14em] text-[#737373]'>
+            {totalCount} {totalCount === 1 ? 'item' : 'items'}
+          </span>
+        )}
+      </div>
 
       {cartItems.length === 0 ? (
-        <div className='mt-10 border border-[#E5E5E5] bg-white px-6 py-16 text-center space-y-5'>
-          <ShoppingBag className='mx-auto h-10 w-10 text-[#737373]' />
-          <div className='space-y-1'>
-            <h2 className='font-display text-xl font-semibold text-[#171717]'>
+        <div className='mt-8 border border-[#E5E5E5] bg-white px-6 py-20 text-center space-y-5'>
+          <div className='mx-auto flex h-12 w-12 items-center justify-center border border-[#E5E5E5] bg-[#FAF9F6]'>
+            <ShoppingBag className='h-5 w-5 text-[#171717]' strokeWidth={1.5} />
+          </div>
+          <div className='space-y-1.5'>
+            <h2 className='font-display text-xl font-semibold uppercase tracking-tight text-[#171717]'>
               Your bag is empty
             </h2>
             <p className='text-sm text-[#737373]'>
@@ -89,143 +109,176 @@ const CartScreen = () => {
           </div>
           <Link
             to='/shop'
-            className='inline-flex items-center gap-2 bg-[#171717] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]'
+            className='inline-flex items-center gap-2 bg-[#171717] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6] hover:bg-[#2a2a2a]'
           >
-            Shop Drop 001
+            Explore Drop 001
             <ArrowRight className='h-4 w-4' />
           </Link>
         </div>
       ) : (
-        <div className='mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12'>
+        <div className='mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start'>
           {/* Bag Items */}
-          <div className='lg:col-span-8 divide-y divide-[#E5E5E5] border-y border-[#E5E5E5]'>
-            {cartItems.map((item) => (
-              <div
-                key={`${item.productId}-${item.variantId}`}
-                className='flex gap-4 py-6 sm:gap-6'
-              >
-                <Link
-                  to={`/product/${item.slug || item.productId}`}
-                  className='h-32 w-24 shrink-0 overflow-hidden border border-[#E5E5E5] bg-[#F0EEE9]'
+          <div className='lg:col-span-8 divide-y divide-[#E5E5E5] border-b border-[#E5E5E5]'>
+            {cartItems.map((item) => {
+              const maxQty = Math.min(item.stock || 10, 10);
+              return (
+                <div
+                  key={`${item.productId}-${item.variantId}`}
+                  className='flex gap-4 py-6 first:pt-0 sm:gap-6'
                 >
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className='h-full w-full object-cover'
-                  />
-                </Link>
+                  <Link
+                    to={`/product/${item.slug || item.productId}`}
+                    className='w-24 sm:w-28 aspect-[2/3] shrink-0 overflow-hidden border border-[#E5E5E5] bg-[#ECE9E2]'
+                  >
+                    <ProductImage
+                      image={
+                        item.image && !item.image.endsWith('.svg')
+                          ? {
+                              src: item.image,
+                              alt: item.name,
+                              objectPosition: 'center top',
+                            }
+                          : resolveProductCardImages({
+                              slug: item.slug,
+                              name: item.name,
+                            }).primary
+                      }
+                      compact
+                      fallbackLabel='TEE'
+                    />
+                  </Link>
 
-                <div className='flex flex-1 flex-col justify-between'>
-                  <div className='flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between'>
-                    <div>
-                      <Link
-                        to={`/product/${item.slug || item.productId}`}
-                        className='font-display text-base font-semibold text-[#171717] hover:underline'
-                      >
-                        {item.name}
-                      </Link>
-                      <p className='mt-1 text-xs uppercase tracking-[0.12em] text-[#737373]'>
-                        Size: <strong className='text-[#171717]'>{item.size}</strong>
-                        {item.colorName && ` · ${item.colorName}`}
-                      </p>
-                      <p className='mt-1 text-xs text-[#737373]'>
-                        Unit: {formatINR(item.unitPricePaise)}
+                  <div className='flex flex-1 flex-col justify-between'>
+                    <div className='flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between'>
+                      <div>
+                        <Link
+                          to={`/product/${item.slug || item.productId}`}
+                          className='font-display text-base font-semibold text-[#171717] hover:underline'
+                        >
+                          {item.name}
+                        </Link>
+                        <p className='mt-1 text-xs uppercase tracking-[0.12em] text-[#737373]'>
+                          Size:{' '}
+                          <strong className='text-[#171717]'>
+                            {item.size}
+                          </strong>
+                          {item.colorName && ` · ${item.colorName}`}
+                        </p>
+                        <p className='mt-1 text-xs text-[#737373]'>
+                          Unit: {formatINR(item.unitPricePaise)}
+                        </p>
+                      </div>
+
+                      <p className='font-display text-base font-bold text-[#171717]'>
+                        {formatINR(item.unitPricePaise * item.qty)}
                       </p>
                     </div>
 
-                    <p className='font-display text-base font-bold text-[#171717]'>
-                      {formatINR(item.unitPricePaise * item.qty)}
-                    </p>
-                  </div>
+                    <div className='mt-4 flex flex-wrap items-center justify-between gap-4'>
+                      <div className='inline-flex items-center border border-[#E5E5E5] bg-white'>
+                        <button
+                          type='button'
+                          disabled={item.qty <= 1}
+                          onClick={() =>
+                            dispatch(
+                              updateCartItemQty({
+                                productId: item.productId,
+                                variantId: item.variantId,
+                                qty: item.qty - 1,
+                              })
+                            )
+                          }
+                          aria-label={`Decrease quantity of ${item.name}`}
+                          className='flex h-8 w-8 items-center justify-center text-[#171717] hover:bg-[#F0EEE9] disabled:opacity-40'
+                        >
+                          <Minus className='h-3 w-3' />
+                        </button>
+                        <span className='min-w-[28px] text-center text-xs font-semibold text-[#171717]'>
+                          {item.qty}
+                        </span>
+                        <button
+                          type='button'
+                          disabled={item.qty >= maxQty}
+                          onClick={() =>
+                            dispatch(
+                              updateCartItemQty({
+                                productId: item.productId,
+                                variantId: item.variantId,
+                                qty: item.qty + 1,
+                              })
+                            )
+                          }
+                          aria-label={`Increase quantity of ${item.name}`}
+                          className='flex h-8 w-8 items-center justify-center text-[#171717] hover:bg-[#F0EEE9] disabled:opacity-40'
+                        >
+                          <Plus className='h-3 w-3' />
+                        </button>
+                      </div>
 
-                  <div className='mt-4 flex flex-wrap items-center justify-between gap-3'>
-                    <div className='flex items-center gap-2'>
-                      <label
-                        htmlFor={`qty-${item.productId}-${item.variantId}`}
-                        className='text-xs uppercase tracking-wider text-[#737373]'
-                      >
-                        Qty
-                      </label>
-                      <select
-                        id={`qty-${item.productId}-${item.variantId}`}
-                        value={item.qty}
-                        onChange={(e) =>
-                          dispatch(
-                            updateCartItemQty({
-                              productId: item.productId,
-                              variantId: item.variantId,
-                              qty: Number(e.target.value),
-                            })
-                          )
-                        }
-                        className='border border-[#E5E5E5] bg-white px-2.5 py-1.5 text-xs font-medium text-[#171717]'
-                      >
-                        {Array.from(
-                          { length: Math.min(item.stock || 10, 10) },
-                          (_, i) => i + 1
-                        ).map((n) => (
-                          <option key={n} value={n}>
-                            {n}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className='flex items-center gap-4'>
-                      <button
-                        type='button'
-                        onClick={() => handleMoveToWishlist(item)}
-                        className='inline-flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#171717]'
-                      >
-                        <Heart className='h-3.5 w-3.5' />
-                        Move to Wishlist
-                      </button>
-                      <button
-                        type='button'
-                        onClick={() =>
-                          dispatch(
-                            removeFromCart({
-                              productId: item.productId,
-                              variantId: item.variantId,
-                            })
-                          )
-                        }
-                        aria-label={`Remove ${item.name} (${item.size}) from bag`}
-                        className='inline-flex items-center gap-1.5 text-xs text-[#DC2626] hover:opacity-80'
-                      >
-                        <Trash2 className='h-3.5 w-3.5' />
-                        Remove
-                      </button>
+                      <div className='flex items-center gap-4'>
+                        <button
+                          type='button'
+                          onClick={() => handleMoveToWishlist(item)}
+                          className='inline-flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#171717]'
+                        >
+                          <Heart className='h-3.5 w-3.5' />
+                          Save for Later
+                        </button>
+                        <button
+                          type='button'
+                          onClick={() =>
+                            dispatch(
+                              removeFromCart({
+                                productId: item.productId,
+                                variantId: item.variantId,
+                              })
+                            )
+                          }
+                          aria-label={`Remove ${item.name} (${item.size}) from bag`}
+                          className='inline-flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#DC2626]'
+                        >
+                          <Trash2 className='h-3.5 w-3.5' />
+                          Remove
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Summary */}
-          <div className='lg:col-span-4'>
+          <div className='lg:col-span-4 lg:sticky lg:top-28'>
             <div className='border border-[#E5E5E5] bg-white p-6 space-y-5'>
               <h2 className='font-display text-lg font-bold uppercase tracking-tight text-[#171717]'>
                 Order Summary
               </h2>
 
-              {remainingForFreeShipping > 0 ? (
-                <div className='border border-[#E5E5E5] bg-[#F0EEE9] p-3 text-xs text-[#171717]'>
-                  Add{' '}
-                  <strong>{formatINR(remainingForFreeShipping)}</strong> more to
-                  unlock complimentary standard shipping.
+              <div className='space-y-2 border border-[#E5E5E5] bg-[#FAF9F6] p-3.5'>
+                <p className='text-xs text-[#171717]'>
+                  {remainingForFreeShipping > 0 ? (
+                    <>
+                      Add{' '}
+                      <strong>{formatINR(remainingForFreeShipping)}</strong>{' '}
+                      more for complimentary shipping.
+                    </>
+                  ) : (
+                    'Your order qualifies for complimentary standard shipping.'
+                  )}
+                </p>
+                <div className='h-1 w-full bg-[#E5E5E5]'>
+                  <div
+                    className='h-full bg-[#171717] transition-all duration-300'
+                    style={{ width: `${shippingProgress}%` }}
+                  />
                 </div>
-              ) : (
-                <div className='border border-[#15803D]/30 bg-[#15803D]/5 p-3 text-xs text-[#15803D]'>
-                  Your bag qualifies for complimentary standard shipping.
-                </div>
-              )}
+              </div>
 
               <dl className='space-y-3 text-sm'>
                 <div className='flex justify-between'>
                   <dt className='text-[#737373]'>
-                    Subtotal ({cartItems.reduce((a, c) => a + c.qty, 0)} items)
+                    Subtotal ({totalCount} {totalCount === 1 ? 'item' : 'items'})
                   </dt>
                   <dd className='font-medium text-[#171717]'>
                     {formatINR(itemsPricePaise)}
@@ -253,9 +306,10 @@ const CartScreen = () => {
               <button
                 type='button'
                 onClick={checkoutHandler}
-                className='w-full bg-[#171717] py-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF9F6] hover:bg-[#2a2a2a]'
+                className='flex w-full items-center justify-center gap-2 bg-[#171717] py-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF9F6] transition-colors hover:bg-[#2a2a2a]'
               >
                 Proceed to Checkout
+                <ArrowRight className='h-4 w-4' />
               </button>
             </div>
           </div>

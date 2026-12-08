@@ -16,7 +16,12 @@ import wishlistReducer, {
 import authReducer from '../slices/authSlice';
 import { apiSlice } from '../slices/apiSlice';
 import ProductCard from '../components/ProductCard';
+import ProductImageGallery from '../components/ProductImageGallery';
 import ShippingScreen from '../screens/ShippingScreen';
+import {
+  resolveProductGallery,
+  resolveProductCardImages,
+} from '../config/imageConfig';
 
 const sampleProduct = {
   _id: 'prod_1',
@@ -136,7 +141,7 @@ describe('Swaggin Currency, Cart, Wishlist & UI Tests', () => {
     expect(screen.getByText('Midnight Oversized Tee')).toBeInTheDocument();
     expect(screen.getByText('₹1,499')).toBeInTheDocument();
     expect(screen.getByText('₹1,999')).toBeInTheDocument();
-    expect(screen.getByText('25% OFF')).toBeInTheDocument();
+    expect(screen.getByText('-25%')).toBeInTheDocument();
 
     const wishBtn = screen.getByRole('button', {
       name: /add midnight oversized tee to wishlist/i,
@@ -164,5 +169,81 @@ describe('Swaggin Currency, Cart, Wishlist & UI Tests', () => {
     expect(screen.getByDisplayValue('India')).toHaveAttribute('readonly');
     expect(screen.getByText('Maharashtra')).toBeInTheDocument();
     expect(screen.getByText('Karnataka')).toBeInTheDocument();
+  });
+
+  test('resolves product placeholders cleanly and renders ProductImageGallery with lightbox', () => {
+    const placeholderProduct = {
+      _id: 'prod_placeholder',
+      slug: 'unmapped-drop-tee',
+      name: 'Unmapped Drop Tee',
+    };
+    const gallery = resolveProductGallery(placeholderProduct);
+    expect(gallery.length).toBeGreaterThanOrEqual(2);
+    const cardImgs = resolveProductCardImages(placeholderProduct);
+    expect(cardImgs.primary.placeholderLabel).toBe('PRODUCT FRONT');
+    expect(cardImgs.secondary.placeholderLabel).toBe('PRODUCT BACK');
+
+    render(
+      <ProductImageGallery
+        images={gallery}
+        productName={placeholderProduct.name}
+      />
+    );
+
+    expect(screen.getAllByText('PRODUCT FRONT').length).toBeGreaterThanOrEqual(1);
+    const enlargeBtn = screen.getByRole('button', {
+      name: /open full-screen image viewer/i,
+    });
+    fireEvent.click(enlargeBtn);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test('resolves Spring Pink, Feel Black, Panther Grey, Pulp Fiction Navy, and White photos', () => {
+    const springGallery = resolveProductGallery({
+      _id: 'prod_spring',
+      slug: 'urban-drift-oversized-tee',
+      name: 'Urban Drift Oversized Tee',
+    });
+
+    expect(springGallery).toHaveLength(6);
+    expect(springGallery.map((img) => img.src)).toEqual([
+      '/images/products/spring-pink/front-01.webp',
+      '/images/products/spring-pink/back-01.webp',
+      '/images/products/spring-pink/lifestyle-front-01.webp',
+      '/images/products/spring-pink/detail-front-01.webp',
+      '/images/products/spring-pink/back-02.webp',
+      '/images/products/spring-pink/lifestyle-back-01.webp',
+    ]);
+
+    const feelCard = resolveProductCardImages({
+      slug: 'midnight-oversized-tee',
+      name: 'Midnight Oversized Tee',
+    });
+    expect(feelCard.primary.src).toBe('/images/products/feel-black/front-01.webp');
+    expect(feelCard.secondary.src).toBe('/images/products/feel-black/back-01.webp');
+
+    const pantherCard = resolveProductCardImages({
+      slug: 'sandstorm-oversized-tee',
+      name: 'Sandstorm Oversized Tee',
+    });
+    expect(pantherCard.primary.src).toBe('/images/products/panther-beige/front-01.webp');
+    expect(pantherCard.secondary.src).toBe('/images/products/panther-beige/back-01.webp');
+
+    const pulpCard = resolveProductCardImages({
+      slug: 'outlier-oversized-tee',
+      name: 'Outlier Oversized Tee',
+    });
+    expect(pulpCard.primary.src).toBe('/images/products/pulp-fiction-navy/front-01.webp');
+    expect(pulpCard.secondary.src).toBe('/images/products/pulp-fiction-navy/back-01.webp');
+
+    const whiteCard = resolveProductCardImages({
+      slug: 'rebel-oversized-tee',
+      name: 'Rebel Oversized Tee',
+    });
+    expect(whiteCard.primary.src).toBe('/images/products/white/front-01.webp');
+    expect(whiteCard.secondary.src).toBe('/images/products/white/back-01.webp');
+    expect(resolveProductGallery({ slug: 'rebel-oversized-tee', name: 'Rebel Oversized Tee' })).toHaveLength(6);
   });
 });

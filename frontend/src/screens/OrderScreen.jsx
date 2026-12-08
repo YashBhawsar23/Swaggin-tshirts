@@ -6,6 +6,8 @@ import Meta from '../components/Meta';
 import CheckoutSteps from '../components/CheckoutSteps';
 import Loader from '../components/Loader';
 import Message from '../components/Message';
+import ProductImage from '../components/ProductImage';
+import { resolveProductCardImages } from '../config/imageConfig';
 import { formatINR } from '../utils/currency';
 import {
   useGetOrderDetailsQuery,
@@ -301,11 +303,24 @@ const OrderScreen = () => {
                   key={`${item.product}-${item.variantId}-${idx}`}
                   className='flex items-center gap-4 py-4'
                 >
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className='h-20 w-16 border border-[#E5E5E5] bg-[#F0EEE9] object-cover'
-                  />
+                  <div className='w-16 aspect-[2/3] shrink-0 overflow-hidden border border-[#E5E5E5] bg-[#ECE9E2]'>
+                    <ProductImage
+                      image={
+                        item.image && !item.image.endsWith('.svg')
+                          ? {
+                              src: item.image,
+                              alt: item.name,
+                              objectPosition: 'center top',
+                            }
+                          : resolveProductCardImages({
+                              slug: item.slug,
+                              name: item.name,
+                            }).primary
+                      }
+                      compact
+                      fallbackLabel='TEE'
+                    />
+                  </div>
                   <div className='flex-1'>
                     <Link
                       to={`/product/${item.slug || item.product}`}
