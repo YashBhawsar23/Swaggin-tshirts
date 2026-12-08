@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <rect width="900" height="1200" fill="#161615"/>
+  <rect x="60" y="80" width="780" height="1040" fill="#1E1E1C" stroke="#2D2D2A"/>
+  <g transform="translate(0, 80)">
+    <path d="M355,210 L225,245 L110,410 L215,485 L255,415 L255,950 L645,950 L645,415 L685,485 L790,410 L675,245 L545,210 Z"
+      fill="#121212" stroke="#383834" stroke-width="3"/>
+    <text x="450" y="520" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="8" fill="#FAF9F6">SWAGGIN</text>
+    <text x="450" y="562" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" letter-spacing="5" fill="#C6F432">DROP 001</text>
+  </g>
+  <text x="450" y="1155" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#737373">MOBILE CAMPAIGN PLACEHOLDER</text>
+</svg>

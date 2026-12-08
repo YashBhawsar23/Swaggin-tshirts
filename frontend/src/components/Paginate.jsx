@@ -1,28 +1,37 @@
-import { Pagination } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
 const Paginate = ({ pages, page, isAdmin = false, keyword = '' }) => {
+  if (!pages || pages <= 1) return null;
+
   return (
-    pages > 1 && (
-      <Pagination>
-        {[...Array(pages).keys()].map((x) => (
-          <Pagination.Item
-            as={Link}
-            key={x + 1}
-            to={
-              !isAdmin
-                ? keyword
-                  ? `/search/${keyword}/page/${x + 1}`
-                  : `/page/${x + 1}`
-                : `/admin/productlist/${x + 1}`
-            }
-            active={x + 1 === page}
+    <nav
+      aria-label='Pagination'
+      className='mt-10 flex items-center justify-center gap-2'
+    >
+      {[...Array(pages).keys()].map((x) => {
+        const pageNum = x + 1;
+        const to = isAdmin
+          ? `/admin/productlist/${pageNum}`
+          : keyword
+            ? `/shop/search/${keyword}/page/${pageNum}`
+            : `/shop/page/${pageNum}`;
+        const active = pageNum === page;
+
+        return (
+          <Link
+            key={pageNum}
+            to={to}
+            className={`px-3.5 py-2 text-xs font-medium uppercase tracking-wider border transition-colors ${
+              active
+                ? 'bg-[#171717] text-[#FAF9F6] border-[#171717]'
+                : 'bg-white text-[#171717] border-[#E5E5E5] hover:border-[#171717]'
+            }`}
           >
-            {x + 1}
-          </Pagination.Item>
-        ))}
-      </Pagination>
-    )
+            {pageNum}
+          </Link>
+        );
+      })}
+    </nav>
   );
 };
 

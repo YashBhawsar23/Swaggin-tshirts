@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125" width="900" height="1125">
+  <rect width="900" height="1125" fill="#E6E1D6"/>
+  <rect x="80" y="80" width="740" height="965" fill="#F0EEE9" stroke="#CFC9BD" stroke-width="1.5"/>
+  <g transform="translate(0, 40)">
+    <path d="M355,210 L225,245 L110,410 L215,485 L255,415 L255,920 L645,920 L645,415 L685,485 L790,410 L675,245 L545,210 Z"
+      fill="#D8CFC2" stroke="#B5AC9D" stroke-width="3"/>
+    <path d="M355,210 Q450,280 545,210" fill="#EAE5DC" stroke="#B5AC9D" stroke-width="3"/>
+    <text x="450" y="520" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="8" fill="#171717">WEAR YOUR VIBE.</text>
+    <text x="450" y="560" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="4" fill="#737373">ARCHITECTURAL DROP-SHOULDER CUT</text>
+  </g>
+  <text x="450" y="1080" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" letter-spacing="3" fill="#737373">EDITORIAL PLACEHOLDER // REPLACE WITH LIFESTYLE PHOTO</text>
+</svg>

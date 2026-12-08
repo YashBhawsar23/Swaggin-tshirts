@@ -1,39 +1,31 @@
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { Container } from 'react-bootstrap';
 import { Outlet } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import { logout } from './slices/authSlice';
-
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 
 const App = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
     const expirationTime = localStorage.getItem('expirationTime');
-    if (expirationTime) {
-      const currentTime = new Date().getTime();
-
-      if (currentTime > expirationTime) {
-        dispatch(logout());
-      }
+    if (expirationTime && Date.now() > Number(expirationTime)) {
+      dispatch(logout());
     }
   }, [dispatch]);
 
   return (
-    <>
-      <ToastContainer />
+    <div className='flex min-h-screen flex-col bg-[#FAF9F6] text-[#171717]'>
+      <ToastContainer position='bottom-right' theme='dark' />
       <Header />
-      <main className='py-3'>
-        <Container>
-          <Outlet />
-        </Container>
+      <main className='flex-1'>
+        <Outlet />
       </main>
       <Footer />
-    </>
+    </div>
   );
 };
 

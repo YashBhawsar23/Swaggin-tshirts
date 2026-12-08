@@ -1,50 +1,62 @@
-import React from 'react';
-import { Nav } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import { Check } from 'lucide-react';
 
-const CheckoutSteps = ({ step1, step2, step3, step4 }) => {
+const steps = [
+  { key: 'bag', label: 'Bag', to: '/cart' },
+  { key: 'shipping', label: 'Address', to: '/shipping' },
+  { key: 'payment', label: 'Payment', to: '/payment' },
+  { key: 'review', label: 'Review', to: '/placeorder' },
+  { key: 'confirm', label: 'Confirmation', to: null },
+];
+
+const CheckoutSteps = ({ currentStep = 1 }) => {
   return (
-    <Nav className='justify-content-center mb-4'>
-      <Nav.Item>
-        {step1 ? (
-          <Nav.Link as={Link} to='/login'>
-            Sign In
-          </Nav.Link>
-        ) : (
-          <Nav.Link disabled>Sign In</Nav.Link>
-        )}
-      </Nav.Item>
+    <nav aria-label='Checkout progress' className='mb-8'>
+      <ol className='flex items-center justify-between gap-2 border-b border-[#E5E5E5] pb-4 overflow-x-auto'>
+        {steps.map((step, idx) => {
+          const stepNumber = idx + 1;
+          const isCompleted = stepNumber < currentStep;
+          const isCurrent = stepNumber === currentStep;
 
-      <Nav.Item>
-        {step2 ? (
-          <Nav.Link as={Link} to='/shipping'>
-            Shipping
-          </Nav.Link>
-        ) : (
-          <Nav.Link disabled>Shipping</Nav.Link>
-        )}
-      </Nav.Item>
+          const content = (
+            <span className='inline-flex items-center gap-2 whitespace-nowrap'>
+              <span
+                className={`flex h-6 w-6 items-center justify-center text-xs font-medium border ${
+                  isCompleted
+                    ? 'bg-[#171717] text-[#C6F432] border-[#171717]'
+                    : isCurrent
+                      ? 'bg-[#171717] text-[#FAF9F6] border-[#171717]'
+                      : 'bg-white text-[#737373] border-[#E5E5E5]'
+                }`}
+              >
+                {isCompleted ? <Check className='h-3.5 w-3.5' /> : stepNumber}
+              </span>
+              <span
+                className={`text-xs uppercase tracking-[0.14em] ${
+                  isCurrent || isCompleted
+                    ? 'font-semibold text-[#171717]'
+                    : 'text-[#737373]'
+                }`}
+              >
+                {step.label}
+              </span>
+            </span>
+          );
 
-      <Nav.Item>
-        {step3 ? (
-          <Nav.Link as={Link} to='/payment'>
-            Payment
-          </Nav.Link>
-        ) : (
-          <Nav.Link disabled>Payment</Nav.Link>
-        )}
-      </Nav.Item>
-
-      <Nav.Item>
-        {step4 ? (
-          <Nav.Link as={Link} to='/placeorder'>
-            Place Order
-          </Nav.Link>
-        ) : (
-          <Nav.Link disabled>Place Order</Nav.Link>
-        )}
-      </Nav.Item>
-    </Nav>
+          return (
+            <li key={step.key} className='flex items-center'>
+              {isCompleted && step.to ? (
+                <Link to={step.to} className='hover:opacity-80'>
+                  {content}
+                </Link>
+              ) : (
+                content
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 };
 

@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-main: #FAF9F6;
+  --color-bg-secondary: #F0EEE9;
+  --color-text-primary: #171717;
+  --color-text-secondary: #737373;
+  --color-accent: #C6F432;
+  --color-surface: #FFFFFF;
+  --color-border: #E5E5E5;
+  --color-success: #15803D;
+  --color-error: #DC2626;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --swaggin-bg-main: #FAF9F6;
+  --swaggin-bg-secondary: #F0EEE9;
+  --swaggin-text-primary: #171717;
+  --swaggin-text-secondary: #737373;
+  --swaggin-accent: #C6F432;
+  --swaggin-surface: #FFFFFF;
+  --swaggin-border: #E5E5E5;
+  --swaggin-success: #15803D;
+  --swaggin-error: #DC2626;
+}
+
+@layer base {
+  html {
+    background-color: var(--swaggin-bg-main);
+    color: var(--swaggin-text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #171717;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

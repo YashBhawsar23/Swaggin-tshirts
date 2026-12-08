@@ -1,55 +1,95 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { updateCart } from '../utils/cartUtils';
 
-const initialState = localStorage.getItem('cart')
-  ? JSON.parse(localStorage.getItem('cart'))
-  : { cartItems: [], shippingAddress: {}, paymentMethod: 'PayPal' };
+const stored = localStorage.getItem('swaggin_cart');
+const parsedStored = stored ? JSON.parse(stored) : null;
+
+const initialState = parsedStored
+  ? {
+      cartItems: Array.isArray(parsedStored.cartItems)
+        ? parsedStored.cartItems
+        : [],
+      shippingAddress: parsedStored.shippingAddress || {},
+      paymentMethod: parsedStored.paymentMethod || 'Razorpay',
+      itemsPricePaise: parsedStored.itemsPricePaise || 0,
+      shippingPricePaise: parsedStored.shippingPricePaise || 0,
+      codFeePaise: parsedStored.codFeePaise || 0,
+      totalPricePaise: parsedStored.totalPricePaise || 0,
+    }
+  : {
+      cartItems: [],
+      shippingAddress: {},
+      paymentMethod: 'Razorpay',
+      itemsPricePaise: 0,
+      shippingPricePaise: 0,
+      codFeePaise: 0,
+      totalPricePaise: 0,
+    };
 
 const cartSlice = createSlice({
   name: 'cart',
   initialState,
   reducers: {
     addToCart: (state, action) => {
-      // NOTE: we don't need user, rating, numReviews or reviews
-      // in the cart
-      const { user, rating, numReviews, reviews, ...item } = action.payload;
-
-      const existItem = state.cartItems.find((x) => x._id === item._id);
+      const item = action.payload;
+      const existItem = state.cartItems.find(
+        (x) =>
+          x.productId === item.productId && x.variantId === item.variantId
+      );
 
       if (existItem) {
         state.cartItems = state.cartItems.map((x) =>
-          x._id === existItem._id ? item : x
+          x.productId === existItem.productId &&
+          x.variantId === existItem.variantId
+            ? item
+            : x
         );
       } else {
         state.cartItems = [...state.cartItems, item];
       }
 
-      return updateCart(state, item);
+      return updateCart(state);
+    },
+    updateCartItemQty: (state, action) => {
+      const { productId, variantId, qty } = action.payload;
+      state.cartItems = state.cartItems.map((x) =>
+        x.productId === productId && x.variantId === variantId
+          ? { ...x, qty: Math.max(1, Math.min(qty, x.stock || qty)) }
+          : x
+      );
+      return updateCart(state);
     },
     removeFromCart: (state, action) => {
-      state.cartItems = state.cartItems.filter((x) => x._id !== action.payload);
+      const { productId, variantId } = action.payload;
+      state.cartItems = state.cartItems.filter(
+        (x) => !(x.productId === productId && x.variantId === variantId)
+      );
       return updateCart(state);
     },
     saveShippingAddress: (state, action) => {
       state.shippingAddress = action.payload;
-      localStorage.setItem('cart', JSON.stringify(state));
+      localStorage.setItem('swaggin_cart', JSON.stringify(state));
     },
     savePaymentMethod: (state, action) => {
       state.paymentMethod = action.payload;
-      localStorage.setItem('cart', JSON.stringify(state));
+      return updateCart(state);
     },
-    clearCartItems: (state, action) => {
+    clearCartItems: (state) => {
       state.cartItems = [];
-      localStorage.setItem('cart', JSON.stringify(state));
+      return updateCart(state);
     },
-    // NOTE: here we need to reset state for when a user logs out so the next
-    // user doesn't inherit the previous users cart and shipping
-    resetCart: (state) => (state = initialState),
+    resetCart: (state) => {
+      state.cartItems = [];
+      state.shippingAddress = {};
+      state.paymentMethod = 'Razorpay';
+      return updateCart(state);
+    },
   },
 });
 
 export const {
   addToCart,
+  updateCartItemQty,
   removeFromCart,
   saveShippingAddress,
   savePaymentMethod,

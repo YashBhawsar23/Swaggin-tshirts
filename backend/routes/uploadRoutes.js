@@ -1,49 +1,112 @@
-import path from 'path';
 import express from 'express';
 import multer from 'multer';
+import { protect, admin } from '../middleware/authMiddleware.js';
+import asyncHandler from '../middleware/asyncHandler.js';
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  MAX_IMAGE_SIZE_BYTES,
+  saveProductImage,
+  deleteUploadedImage,
+} from '../utils/storage.js';
 
 const router = express.Router();
 
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, 'uploads/');
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: MAX_IMAGE_SIZE_BYTES,
+    files: 8,
   },
-  filename(req, file, cb) {
-    cb(
-      null,
-      `${file.fieldname}-${Date.now()}${path.extname(file.originalname)}`
-    );
+  fileFilter(req, file, cb) {
+    if (ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only JPEG, PNG, and WebP images are allowed.'), false);
+    }
   },
 });
 
-function fileFilter(req, file, cb) {
-  const filetypes = /jpe?g|png|webp/;
-  const mimetypes = /image\/jpe?g|image\/png|image\/webp/;
-
-  const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-  const mimetype = mimetypes.test(file.mimetype);
-
-  if (extname && mimetype) {
-    cb(null, true);
-  } else {
-    cb(new Error('Images only!'), false);
-  }
-}
-
-const upload = multer({ storage, fileFilter });
-const uploadSingleImage = upload.single('image');
-
-router.post('/', (req, res) => {
-  uploadSingleImage(req, res, function (err) {
-    if (err) {
-      return res.status(400).send({ message: err.message });
+// Single image upload (backward-compatible field name: image)
+router.post(
+  '/',
+  protect,
+  admin,
+  (req, res, next) => {
+    upload.single('image')(req, res, (err) => {
+      if (err) {
+        res.status(400);
+        return next(err);
+      }
+      next();
+    });
+  },
+  asyncHandler(async (req, res) => {
+    if (!req.file) {
+      res.status(400);
+      throw new Error('No image file provided');
     }
 
-    res.status(200).send({
-      message: 'Image uploaded successfully',
-      image: `/${req.file.path}`,
+    const saved = await saveProductImage({
+      buffer: req.file.buffer,
+      originalName: req.file.originalname,
     });
-  });
-});
+
+    res.status(200).json({
+      message: 'Image uploaded successfully',
+      image: saved.url,
+      url: saved.url,
+    });
+  })
+);
+
+// Multiple image upload (field name: images, max 8)
+router.post(
+  '/multiple',
+  protect,
+  admin,
+  (req, res, next) => {
+    upload.array('images', 8)(req, res, (err) => {
+      if (err) {
+        res.status(400);
+        return next(err);
+      }
+      next();
+    });
+  },
+  asyncHandler(async (req, res) => {
+    if (!req.files || req.files.length === 0) {
+      res.status(400);
+      throw new Error('No image files provided');
+    }
+
+    const uploaded = [];
+    for (const file of req.files) {
+      const saved = await saveProductImage({
+        buffer: file.buffer,
+        originalName: file.originalname,
+      });
+      uploaded.push({
+        url: saved.url,
+        alt: '',
+      });
+    }
+
+    res.status(200).json({
+      message: 'Images uploaded successfully',
+      images: uploaded,
+    });
+  })
+);
+
+// Safely delete an uploaded image
+router.delete(
+  '/',
+  protect,
+  admin,
+  asyncHandler(async (req, res) => {
+    const deleted = await deleteUploadedImage(req.body?.url);
+    res.json({ deleted });
+  })
+);
 
 export default router;

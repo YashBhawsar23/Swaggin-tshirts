@@ -1,7 +1,7 @@
 import { apiSlice } from './apiSlice';
-import { ORDERS_URL, PAYPAL_URL } from '../constants';
+import { ORDERS_URL, PAYMENTS_URL } from '../constants';
 
-export const orderApiSlice = apiSlice.injectEndpoints({
+export const ordersApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     createOrder: builder.mutation({
       query: (order) => ({
@@ -9,43 +9,107 @@ export const orderApiSlice = apiSlice.injectEndpoints({
         method: 'POST',
         body: order,
       }),
+      invalidatesTags: ['Orders', 'AdminMetrics', 'Products'],
     }),
     getOrderDetails: builder.query({
       query: (id) => ({
         url: `${ORDERS_URL}/${id}`,
       }),
+      providesTags: (result, error, id) => [{ type: 'Order', id }],
       keepUnusedDataFor: 5,
     }),
-    payOrder: builder.mutation({
-      query: ({ orderId, details }) => ({
-        url: `${ORDERS_URL}/${orderId}/pay`,
+    cancelOrder: builder.mutation({
+      query: ({ orderId, reason }) => ({
+        url: `${ORDERS_URL}/${orderId}/cancel`,
         method: 'PUT',
-        body: details,
+        body: { reason },
       }),
+      invalidatesTags: (result, error, arg) => [
+        { type: 'Order', id: arg.orderId },
+        'Orders',
+        'AdminMetrics',
+        'Products',
+      ],
     }),
-    getPaypalClientId: builder.query({
-      query: () => ({
-        url: PAYPAL_URL,
+    requestOrderReturn: builder.mutation({
+      query: ({ orderId, reason }) => ({
+        url: `${ORDERS_URL}/${orderId}/return`,
+        method: 'PUT',
+        body: { reason },
       }),
-      keepUnusedDataFor: 5,
+      invalidatesTags: (result, error, arg) => [
+        { type: 'Order', id: arg.orderId },
+        'Orders',
+      ],
+    }),
+    updateOrderFulfilment: builder.mutation({
+      query: ({ orderId, ...data }) => ({
+        url: `${ORDERS_URL}/${orderId}/fulfilment`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: 'Order', id: arg.orderId },
+        'Orders',
+        'AdminMetrics',
+        'Products',
+      ],
     }),
     getMyOrders: builder.query({
       query: () => ({
         url: `${ORDERS_URL}/mine`,
       }),
+      providesTags: ['Orders'],
       keepUnusedDataFor: 5,
     }),
     getOrders: builder.query({
-      query: () => ({
+      query: ({ status, search } = {}) => ({
         url: ORDERS_URL,
+        params: {
+          ...(status ? { status } : {}),
+          ...(search ? { search } : {}),
+        },
       }),
+      providesTags: ['Orders'],
       keepUnusedDataFor: 5,
     }),
-    deliverOrder: builder.mutation({
+    getAdminMetrics: builder.query({
+      query: () => `${ORDERS_URL}/admin/metrics`,
+      providesTags: ['AdminMetrics', 'Orders', 'Products'],
+      keepUnusedDataFor: 10,
+    }),
+    getPaymentConfig: builder.query({
+      query: () => `${PAYMENTS_URL}/config`,
+      keepUnusedDataFor: 60,
+    }),
+    createRazorpayOrder: builder.mutation({
       query: (orderId) => ({
-        url: `${ORDERS_URL}/${orderId}/deliver`,
-        method: 'PUT',
+        url: `${PAYMENTS_URL}/razorpay/order`,
+        method: 'POST',
+        body: { orderId },
       }),
+    }),
+    verifyRazorpayPayment: builder.mutation({
+      query: (data) => ({
+        url: `${PAYMENTS_URL}/razorpay/verify`,
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: 'Order', id: arg.orderId },
+        'Orders',
+        'AdminMetrics',
+      ],
+    }),
+    recordRazorpayFailure: builder.mutation({
+      query: (data) => ({
+        url: `${PAYMENTS_URL}/razorpay/failure`,
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: 'Order', id: arg.orderId },
+      ],
     }),
   }),
 });
@@ -53,9 +117,14 @@ export const orderApiSlice = apiSlice.injectEndpoints({
 export const {
   useCreateOrderMutation,
   useGetOrderDetailsQuery,
-  usePayOrderMutation,
-  useGetPaypalClientIdQuery,
+  useCancelOrderMutation,
+  useRequestOrderReturnMutation,
+  useUpdateOrderFulfilmentMutation,
   useGetMyOrdersQuery,
   useGetOrdersQuery,
-  useDeliverOrderMutation,
-} = orderApiSlice;
+  useGetAdminMetricsQuery,
+  useGetPaymentConfigQuery,
+  useCreateRazorpayOrderMutation,
+  useVerifyRazorpayPaymentMutation,
+  useRecordRazorpayFailureMutation,
+} = ordersApiSlice;

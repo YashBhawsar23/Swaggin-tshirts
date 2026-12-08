@@ -1,34 +1,38 @@
-function addDecimals(num) {
-  return (Math.round(num * 100) / 100).toFixed(2);
-}
+import { getStoreConfig } from '../config/storeConfig.js';
 
-// NOTE: the code below has been changed from the course code to fix an issue
-// with type coercion of strings to numbers.
-// Our addDecimals function expects a number and returns a string, so it is not
-// correct to call it passing a string as the argument.
+export function calcPrices(orderItems, paymentMethod = 'Razorpay') {
+  const config = getStoreConfig();
 
-export function calcPrices(orderItems) {
-  // Calculate the items price in whole number (pennies) to avoid issues with
-  // floating point number calculations
-  const itemsPrice = orderItems.reduce(
-    (acc, item) => acc + (item.price * 100 * item.qty) / 100,
-    0
+  const itemsPricePaise = orderItems.reduce((acc, item) => {
+    const unit = Math.round(Number(item.unitPricePaise || 0));
+    const qty = Math.round(Number(item.qty || 0));
+    return acc + unit * qty;
+  }, 0);
+
+  const shippingPricePaise =
+    itemsPricePaise === 0
+      ? 0
+      : itemsPricePaise >= config.shipping.freeShippingThresholdPaise
+        ? 0
+        : config.shipping.standardShippingPaise;
+
+  const codFeePaise =
+    paymentMethod === 'COD' && config.shipping.enableCod
+      ? config.shipping.codFeePaise
+      : 0;
+
+  const discountPaise = 0;
+  const totalPricePaise = Math.max(
+    0,
+    itemsPricePaise + shippingPricePaise + codFeePaise - discountPaise
   );
 
-  // Calculate the shipping price
-  const shippingPrice = itemsPrice > 100 ? 0 : 10;
-
-  // Calculate the tax price
-  const taxPrice = 0.15 * itemsPrice;
-
-  // Calculate the total price
-  const totalPrice = itemsPrice + shippingPrice + taxPrice;
-
-  // return prices as strings fixed to 2 decimal places
   return {
-    itemsPrice: addDecimals(itemsPrice),
-    shippingPrice: addDecimals(shippingPrice),
-    taxPrice: addDecimals(taxPrice),
-    totalPrice: addDecimals(totalPrice),
+    itemsPricePaise,
+    shippingPricePaise,
+    codFeePaise,
+    discountPaise,
+    totalPricePaise,
+    currency: 'INR',
   };
 }

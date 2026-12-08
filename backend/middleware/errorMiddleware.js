@@ -5,14 +5,31 @@ const notFound = (req, res, next) => {
 };
 
 const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  let statusCode =
+    err.statusCode || (res.statusCode === 200 ? 500 : res.statusCode);
   let message = err.message;
 
-  // NOTE: checking for invalid ObjectId moved to it's own middleware
-  // See README for further info.
+  if (err.name === 'ValidationError' && statusCode === 500) {
+    statusCode = 400;
+  }
+
+  if (err.code === 11000 && statusCode === 500) {
+    statusCode = 409;
+    message = 'Duplicate value violates unique constraint';
+  }
+
+  // Handle Mongoose pre-validate hook errors cleanly
+  if (
+    statusCode === 500 &&
+    (message.includes('Duplicate SKU detected') ||
+      message.includes('Duplicate variant combination') ||
+      message.includes('MRP cannot be less than selling price'))
+  ) {
+    statusCode = 400;
+  }
 
   res.status(statusCode).json({
-    message: message,
+    message,
     stack: process.env.NODE_ENV === 'production' ? null : err.stack,
   });
 };

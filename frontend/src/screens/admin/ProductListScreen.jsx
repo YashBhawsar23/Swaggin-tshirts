@@ -1,116 +1,158 @@
-import { Table, Button, Row, Col } from 'react-bootstrap';
-import { FaEdit, FaPlus, FaTrash } from 'react-icons/fa';
-import { Link, useParams } from 'react-router-dom';
-import Message from '../../components/Message';
+import { Link } from 'react-router-dom';
+import { Plus, Edit, Archive, Trash2 } from 'lucide-react';
+import { toast } from 'react-toastify';
+import AdminLayout from '../../components/AdminLayout';
+import Meta from '../../components/Meta';
 import Loader from '../../components/Loader';
-import Paginate from '../../components/Paginate';
+import Message from '../../components/Message';
+import { formatINR } from '../../utils/currency';
 import {
   useGetProductsQuery,
   useDeleteProductMutation,
-  useCreateProductMutation,
 } from '../../slices/productsApiSlice';
-import { toast } from 'react-toastify';
 
 const ProductListScreen = () => {
-  const { pageNumber } = useParams();
-
   const { data, isLoading, error, refetch } = useGetProductsQuery({
-    pageNumber,
+    includeInactive: true,
   });
+  const [deleteProduct, { isLoading: deleting }] = useDeleteProductMutation();
 
-  const [deleteProduct, { isLoading: loadingDelete }] =
-    useDeleteProductMutation();
-
-  const deleteHandler = async (id) => {
-    if (window.confirm('Are you sure')) {
-      try {
-        await deleteProduct(id);
-        refetch();
-      } catch (err) {
-        toast.error(err?.data?.message || err.error);
-      }
+  const handleArchiveOrDelete = async (productId, archive) => {
+    try {
+      await deleteProduct({ productId, archive }).unwrap();
+      toast.success(archive ? 'Product archived' : 'Product deleted');
+      refetch();
+    } catch (err) {
+      toast.error(err?.data?.message || 'Operation failed');
     }
   };
 
-  const [createProduct, { isLoading: loadingCreate }] =
-    useCreateProductMutation();
-
-  const createProductHandler = async () => {
-    if (window.confirm('Are you sure you want to create a new product?')) {
-      try {
-        await createProduct();
-        refetch();
-      } catch (err) {
-        toast.error(err?.data?.message || err.error);
-      }
-    }
-  };
+  const products = data?.products || [];
 
   return (
-    <>
-      <Row className='align-items-center'>
-        <Col>
-          <h1>Products</h1>
-        </Col>
-        <Col className='text-end'>
-          <Button className='my-3' onClick={createProductHandler}>
-            <FaPlus /> Create Product
-          </Button>
-        </Col>
-      </Row>
+    <AdminLayout
+      title='Products'
+      subtitle='Manage catalog items, INR pricing, and active status.'
+      actions={
+        <Link
+          to='/admin/product/create'
+          className='inline-flex items-center gap-2 bg-[#171717] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#FAF9F6]'
+        >
+          <Plus className='h-4 w-4' />
+          Create Product
+        </Link>
+      }
+    >
+      <Meta title='Admin Products | SWAGGIN' />
 
-      {loadingCreate && <Loader />}
-      {loadingDelete && <Loader />}
       {isLoading ? (
         <Loader />
       ) : error ? (
-        <Message variant='danger'>{error.data.message}</Message>
+        <Message variant='danger'>
+          {error?.data?.message || 'Error loading products'}
+        </Message>
       ) : (
-        <>
-          <Table striped bordered hover responsive className='table-sm'>
-            <thead>
+        <div className='border border-[#E5E5E5] bg-white overflow-x-auto'>
+          <table className='w-full text-left text-sm'>
+            <thead className='border-b border-[#E5E5E5] bg-[#F0EEE9] text-xs uppercase tracking-wider text-[#737373]'>
               <tr>
-                <th>ID</th>
-                <th>NAME</th>
-                <th>PRICE</th>
-                <th>CATEGORY</th>
-                <th>BRAND</th>
-                <th></th>
+                <th className='px-4 py-3'>Product</th>
+                <th className='px-4 py-3'>Category</th>
+                <th className='px-4 py-3'>Type</th>
+                <th className='px-4 py-3'>Price</th>
+                <th className='px-4 py-3'>Stock</th>
+                <th className='px-4 py-3'>Status</th>
+                <th className='px-4 py-3 text-right'>Actions</th>
               </tr>
             </thead>
-            <tbody>
-              {data.products.map((product) => (
-                <tr key={product._id}>
-                  <td>{product._id}</td>
-                  <td>{product.name}</td>
-                  <td>${product.price}</td>
-                  <td>{product.category}</td>
-                  <td>{product.brand}</td>
-                  <td>
-                    <Button
-                      as={Link}
-                      to={`/admin/product/${product._id}/edit`}
-                      variant='light'
-                      className='btn-sm mx-2'
-                    >
-                      <FaEdit />
-                    </Button>
-                    <Button
-                      variant='danger'
-                      className='btn-sm'
-                      onClick={() => deleteHandler(product._id)}
-                    >
-                      <FaTrash style={{ color: 'white' }} />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
+            <tbody className='divide-y divide-[#E5E5E5]'>
+              {products.map((product) => {
+                const totalStock = (product.variants || [])
+                  .filter((v) => v.isActive)
+                  .reduce((sum, v) => sum + v.stock, 0);
+                return (
+                  <tr key={product._id}>
+                    <td className='px-4 py-3.5'>
+                      <div className='flex items-center gap-3'>
+                        <img
+                          src={product.primaryImage}
+                          alt={product.name}
+                          className='h-12 w-10 border border-[#E5E5E5] object-cover bg-[#F0EEE9]'
+                        />
+                        <div>
+                          <p className='font-semibold text-[#171717]'>
+                            {product.name}
+                          </p>
+                          <p className='text-xs text-[#737373]'>
+                            /{product.slug}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className='px-4 py-3.5 text-xs text-[#737373]'>
+                      {product.category?.name || '—'}
+                    </td>
+                    <td className='px-4 py-3.5 text-xs uppercase'>
+                      {product.productType}
+                    </td>
+                    <td className='px-4 py-3.5 font-medium'>
+                      {formatINR(product.sellingPricePaise)}
+                    </td>
+                    <td className='px-4 py-3.5 text-xs'>{totalStock} units</td>
+                    <td className='px-4 py-3.5'>
+                      <span
+                        className={`px-2 py-0.5 text-xs font-semibold uppercase ${
+                          product.isActive
+                            ? 'bg-[#15803D]/10 text-[#15803D]'
+                            : 'bg-[#F0EEE9] text-[#737373]'
+                        }`}
+                      >
+                        {product.isActive ? 'Active' : 'Archived'}
+                      </span>
+                    </td>
+                    <td className='px-4 py-3.5 text-right'>
+                      <div className='inline-flex items-center gap-3'>
+                        <Link
+                          to={`/admin/product/${product._id}/edit`}
+                          className='text-[#171717] hover:opacity-70'
+                          aria-label={`Edit ${product.name}`}
+                        >
+                          <Edit className='h-4 w-4' />
+                        </Link>
+                        {product.isActive && (
+                          <button
+                            type='button'
+                            disabled={deleting}
+                            onClick={() =>
+                              handleArchiveOrDelete(product._id, true)
+                            }
+                            aria-label={`Archive ${product.name}`}
+                            className='text-[#737373] hover:text-[#171717]'
+                          >
+                            <Archive className='h-4 w-4' />
+                          </button>
+                        )}
+                        <button
+                          type='button'
+                          disabled={deleting}
+                          onClick={() =>
+                            handleArchiveOrDelete(product._id, false)
+                          }
+                          aria-label={`Delete ${product.name}`}
+                          className='text-[#DC2626] hover:opacity-75'
+                        >
+                          <Trash2 className='h-4 w-4' />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
-          </Table>
-          <Paginate pages={data.pages} page={data.page} isAdmin={true} />
-        </>
+          </table>
+        </div>
       )}
-    </>
+    </AdminLayout>
   );
 };
 

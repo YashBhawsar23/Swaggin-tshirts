@@ -1,62 +1,93 @@
-import { PRODUCTS_URL } from '../constants';
+import { PRODUCTS_URL, UPLOAD_URL } from '../constants';
 import { apiSlice } from './apiSlice';
 
 export const productsApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getProducts: builder.query({
-      query: ({ keyword, pageNumber }) => ({
+      query: ({
+        keyword,
+        category,
+        sort,
+        pageNumber,
+        includeInactive,
+      } = {}) => ({
         url: PRODUCTS_URL,
-        params: { keyword, pageNumber },
+        params: {
+          ...(keyword ? { keyword } : {}),
+          ...(category ? { category } : {}),
+          ...(sort ? { sort } : {}),
+          ...(pageNumber ? { pageNumber } : {}),
+          ...(includeInactive ? { includeInactive: 'true' } : {}),
+        },
       }),
-      keepUnusedDataFor: 5,
+      keepUnusedDataFor: 15,
       providesTags: ['Products'],
     }),
     getProductDetails: builder.query({
-      query: (productId) => ({
-        url: `${PRODUCTS_URL}/${productId}`,
+      query: (idOrSlug) => ({
+        url: `${PRODUCTS_URL}/${idOrSlug}`,
       }),
-      keepUnusedDataFor: 5,
+      providesTags: (result, error, arg) => [{ type: 'Product', id: arg }],
+      keepUnusedDataFor: 15,
     }),
     createProduct: builder.mutation({
-      query: () => ({
-        url: `${PRODUCTS_URL}`,
+      query: (data) => ({
+        url: PRODUCTS_URL,
         method: 'POST',
+        body: data,
       }),
-      invalidatesTags: ['Product'],
+      invalidatesTags: ['Products', 'AdminMetrics'],
     }),
     updateProduct: builder.mutation({
-      query: (data) => ({
-        url: `${PRODUCTS_URL}/${data.productId}`,
+      query: ({ productId, ...data }) => ({
+        url: `${PRODUCTS_URL}/${productId}`,
         method: 'PUT',
         body: data,
       }),
-      invalidatesTags: ['Products'],
+      invalidatesTags: (result, error, arg) => [
+        'Products',
+        'AdminMetrics',
+        { type: 'Product', id: arg.productId },
+        ...(result?.slug ? [{ type: 'Product', id: result.slug }] : []),
+      ],
     }),
     uploadProductImage: builder.mutation({
-      query: (data) => ({
-        url: `/api/upload`,
+      query: (formData) => ({
+        url: UPLOAD_URL,
         method: 'POST',
-        body: data,
+        body: formData,
+      }),
+    }),
+    uploadMultipleProductImages: builder.mutation({
+      query: (formData) => ({
+        url: `${UPLOAD_URL}/multiple`,
+        method: 'POST',
+        body: formData,
       }),
     }),
     deleteProduct: builder.mutation({
-      query: (productId) => ({
+      query: ({ productId, archive = false }) => ({
         url: `${PRODUCTS_URL}/${productId}`,
         method: 'DELETE',
+        params: archive ? { archive: 'true' } : {},
       }),
-      providesTags: ['Product'],
+      invalidatesTags: ['Products', 'AdminMetrics'],
     }),
     createReview: builder.mutation({
-      query: (data) => ({
-        url: `${PRODUCTS_URL}/${data.productId}/reviews`,
+      query: ({ productId, rating, comment }) => ({
+        url: `${PRODUCTS_URL}/${productId}/reviews`,
         method: 'POST',
-        body: data,
+        body: { rating, comment },
       }),
-      invalidatesTags: ['Product'],
+      invalidatesTags: (result, error, arg) => [
+        'Products',
+        { type: 'Product', id: arg.productId },
+      ],
     }),
     getTopProducts: builder.query({
       query: () => `${PRODUCTS_URL}/top`,
-      keepUnusedDataFor: 5,
+      providesTags: ['Products'],
+      keepUnusedDataFor: 15,
     }),
   }),
 });
@@ -67,6 +98,7 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useUploadProductImageMutation,
+  useUploadMultipleProductImagesMutation,
   useDeleteProductMutation,
   useCreateReviewMutation,
   useGetTopProductsQuery,

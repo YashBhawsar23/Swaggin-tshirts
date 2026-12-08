@@ -1,3 +1,9 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /profile
+Disallow: /shipping
+Disallow: /payment
+Disallow: /placeorder
+Disallow: /order/
+Sitemap: /sitemap.xml

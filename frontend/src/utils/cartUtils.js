@@ -1,35 +1,38 @@
-export const addDecimals = (num) => {
-  return (Math.round(num * 100) / 100).toFixed(2);
-};
+export const DEFAULT_SHIPPING_PAISE = 9900; // ₹99
+export const DEFAULT_FREE_SHIPPING_THRESHOLD_PAISE = 99900; // ₹999
+export const DEFAULT_COD_FEE_PAISE = 4900; // ₹49
 
-// NOTE: the code below has been changed from the course code to fix an issue
-// with type coercion of strings to numbers.
-// Our addDecimals function expects a number and returns a string, so it is not
-// correct to call it passing a string as the argument.
+export const updateCart = (state, shippingConfig = {}) => {
+  const standardShipping =
+    shippingConfig.standardShippingPaise ?? DEFAULT_SHIPPING_PAISE;
+  const freeThreshold =
+    shippingConfig.freeShippingThresholdPaise ??
+    DEFAULT_FREE_SHIPPING_THRESHOLD_PAISE;
+  const codFee =
+    state.paymentMethod === 'COD' && shippingConfig.enableCod
+      ? shippingConfig.codFeePaise ?? DEFAULT_COD_FEE_PAISE
+      : 0;
 
-export const updateCart = (state) => {
-  // Calculate the items price in whole number (pennies) to avoid issues with
-  // floating point number calculations
-  const itemsPrice = state.cartItems.reduce(
-    (acc, item) => acc + (item.price * 100 * item.qty) / 100,
+  const itemsPricePaise = state.cartItems.reduce(
+    (acc, item) =>
+      acc + Math.round(Number(item.unitPricePaise || 0)) * Number(item.qty || 0),
     0
   );
-  state.itemsPrice = addDecimals(itemsPrice);
 
-  // Calculate the shipping price
-  const shippingPrice = itemsPrice > 100 ? 0 : 10;
-  state.shippingPrice = addDecimals(shippingPrice);
+  const shippingPricePaise =
+    itemsPricePaise === 0
+      ? 0
+      : itemsPricePaise >= freeThreshold
+        ? 0
+        : standardShipping;
 
-  // Calculate the tax price
-  const taxPrice = 0.15 * itemsPrice;
-  state.taxPrice = addDecimals(taxPrice);
+  const totalPricePaise = itemsPricePaise + shippingPricePaise + codFee;
 
-  const totalPrice = itemsPrice + shippingPrice + taxPrice;
-  // Calculate the total price
-  state.totalPrice = addDecimals(totalPrice);
+  state.itemsPricePaise = itemsPricePaise;
+  state.shippingPricePaise = shippingPricePaise;
+  state.codFeePaise = codFee;
+  state.totalPricePaise = totalPricePaise;
 
-  // Save the cart to localStorage
-  localStorage.setItem('cart', JSON.stringify(state));
-
+  localStorage.setItem('swaggin_cart', JSON.stringify(state));
   return state;
 };

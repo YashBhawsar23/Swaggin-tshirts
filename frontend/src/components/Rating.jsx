@@ -1,60 +1,25 @@
-import { FaStar, FaStarHalfAlt, FaRegStar } from 'react-icons/fa';
+import { Star } from 'lucide-react';
 
-const Rating = ({ value, text, color }) => {
+const Rating = ({ value = 0, text = '' }) => {
   return (
-    <div className='rating'>
-      <span>
-        {value >= 1 ? (
-          <FaStar />
-        ) : value >= 0.5 ? (
-          <FaStarHalfAlt />
-        ) : (
-          <FaRegStar />
-        )}
-      </span>
-      <span>
-        {value >= 2 ? (
-          <FaStar />
-        ) : value >= 1.5 ? (
-          <FaStarHalfAlt />
-        ) : (
-          <FaRegStar />
-        )}
-      </span>
-      <span>
-        {value >= 3 ? (
-          <FaStar />
-        ) : value >= 2.5 ? (
-          <FaStarHalfAlt />
-        ) : (
-          <FaRegStar />
-        )}
-      </span>
-      <span>
-        {value >= 4 ? (
-          <FaStar />
-        ) : value >= 3.5 ? (
-          <FaStarHalfAlt />
-        ) : (
-          <FaRegStar />
-        )}
-      </span>
-      <span>
-        {value >= 5 ? (
-          <FaStar />
-        ) : value >= 4.5 ? (
-          <FaStarHalfAlt />
-        ) : (
-          <FaRegStar />
-        )}
-      </span>
-      <span className='rating-text'>{text && text}</span>
+    <div className='inline-flex items-center gap-1.5 text-xs text-[#737373]'>
+      <div className='flex items-center gap-0.5' aria-label={`Rated ${value} out of 5`}>
+        {[1, 2, 3, 4, 5].map((star) => {
+          const filled = value >= star - 0.25;
+          return (
+            <Star
+              key={star}
+              className={`h-3.5 w-3.5 ${
+                filled ? 'fill-[#171717] text-[#171717]' : 'text-[#D4D4D4]'
+              }`}
+              aria-hidden='true'
+            />
+          );
+        })}
+      </div>
+      {text && <span>{text}</span>}
     </div>
   );
-};
-
-Rating.defaultProps = {
-  color: '#f8e825',
 };
 
 export default Rating;

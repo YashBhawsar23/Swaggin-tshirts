@@ -1,5 +1,6 @@
 import express from 'express';
-const router = express.Router();
+import jwt from 'jsonwebtoken';
+import User from '../models/userModel.js';
 import {
   getProducts,
   getProductById,
@@ -12,12 +13,32 @@ import {
 import { protect, admin } from '../middleware/authMiddleware.js';
 import checkObjectId from '../middleware/checkObjectId.js';
 
-router.route('/').get(getProducts).post(protect, admin, createProduct);
-router.route('/:id/reviews').post(protect, checkObjectId, createProductReview);
+const router = express.Router();
+
+async function attachOptionalUser(req, res, next) {
+  const token = req.cookies?.jwt;
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = await User.findById(decoded.userId).select('-password');
+    } catch {
+      req.user = null;
+    }
+  }
+  next();
+}
+
+router
+  .route('/')
+  .get(attachOptionalUser, getProducts)
+  .post(protect, admin, createProduct);
+
 router.get('/top', getTopProducts);
+router.route('/:id/reviews').post(protect, checkObjectId, createProductReview);
+
 router
   .route('/:id')
-  .get(checkObjectId, getProductById)
+  .get(attachOptionalUser, getProductById)
   .put(protect, admin, checkObjectId, updateProduct)
   .delete(protect, admin, checkObjectId, deleteProduct);
 
