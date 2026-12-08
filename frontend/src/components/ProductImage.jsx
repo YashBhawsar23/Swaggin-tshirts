@@ -9,6 +9,7 @@ const ProductImage = ({
   compact = false,
   placeholderAlign = 'center',
   priority = false,
+  fetchPriority,
   sizes = '100vw',
   aspectClass = '',
   className = '',
@@ -35,8 +36,12 @@ const ProductImage = ({
       {image.avifSrc && (
         <source type='image/avif' srcSet={image.avifSrc} sizes={sizes} />
       )}
-      {image.webpSrc && (
-        <source type='image/webp' srcSet={image.webpSrc} sizes={sizes} />
+      {(image.webpSrcSet || image.webpSrc) && (
+        <source
+          type='image/webp'
+          srcSet={image.webpSrcSet || image.webpSrc}
+          sizes={sizes}
+        />
       )}
       <img
         src={image.src}
@@ -44,6 +49,7 @@ const ProductImage = ({
         width={image.width}
         height={image.height}
         loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={fetchPriority || undefined}
         decoding='async'
         onError={() => setHasError(true)}
         style={{

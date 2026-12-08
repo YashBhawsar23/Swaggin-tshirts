@@ -116,9 +116,9 @@ const Header = () => {
             </div>
           )}
 
-        <div className='mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8'>
+        <div className='mx-auto grid h-14 sm:h-16 max-w-[1400px] grid-cols-3 items-center px-4 sm:px-6 lg:px-10'>
           {/* Left: Mobile menu toggle + Desktop Nav */}
-          <div className='flex items-center gap-6'>
+          <div className='flex items-center gap-6 justify-self-start'>
             <button
               type='button'
               onClick={() => setMobileMenuOpen(true)}
@@ -129,7 +129,7 @@ const Header = () => {
               <Menu className='h-5 w-5' />
             </button>
 
-            <nav aria-label='Primary' className='hidden md:flex items-center gap-7'>
+            <nav aria-label='Primary' className='hidden md:flex items-center gap-6 lg:gap-8'>
               <NavLink to='/' end className={navLinkClass}>
                 Home
               </NavLink>
@@ -152,16 +152,16 @@ const Header = () => {
             </nav>
           </div>
 
-          {/* Center: Swaggin Wordmark */}
+          {/* Center: Swaggin Wordmark (true centered column) */}
           <Link
             to='/'
-            className='font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.22em] text-[#171717] hover:opacity-80'
+            className='justify-self-center font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.22em] text-[#171717] transition-opacity hover:opacity-80'
           >
             SWAGGIN
           </Link>
 
           {/* Right: Unified Actions */}
-          <div className='flex items-center gap-2.5 sm:gap-4'>
+          <div className='flex items-center gap-2 sm:gap-3.5 justify-self-end'>
             <button
               type='button'
               onClick={() => setSearchOpen((prev) => !prev)}

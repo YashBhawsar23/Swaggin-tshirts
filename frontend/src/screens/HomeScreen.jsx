@@ -5,7 +5,6 @@ import { toast } from 'react-toastify';
 import Meta from '../components/Meta';
 import ProductCard from '../components/ProductCard';
 import CampaignBanner from '../components/CampaignBanner';
-import EditorialImageGrid from '../components/EditorialImageGrid';
 import LookbookGallery from '../components/LookbookGallery';
 import Message from '../components/Message';
 import { ProductGridSkeleton } from '../components/Loader';
@@ -65,7 +64,7 @@ const HomeScreen = () => {
         canonicalPath='/'
       />
 
-      {/* Section 1: Hero Campaign */}
+      {/* Section 3: Hero Campaign */}
       <CampaignBanner
         variant='hero'
         desktopImage={CAMPAIGN_IMAGES.hero.desktop}
@@ -74,16 +73,15 @@ const HomeScreen = () => {
         eyebrow='DROP 001'
         title='BUILT DIFFERENT.'
         subtitle='Five designs. One attitude.'
-        primaryCta={{ to: '/shop', label: 'Explore the Drop' }}
-        secondaryCta={{ to: '/about', label: 'Our Story' }}
+        primaryCta={{ to: '/shop', label: 'EXPLORE THE DROP' }}
       />
 
-      {/* Section 2: The Collection (5 equal-width cards in a single row on desktop) */}
-      <section className='mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8'>
+      {/* Section 4: The First Drop — Product Collection */}
+      <section className='mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-24'>
         <div className='flex flex-col gap-4 border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
-              Oversized T-Shirts
+              OVERSIZED T-SHIRTS
             </p>
             <h2 className='mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
               THE FIRST DROP.
@@ -109,7 +107,7 @@ const HomeScreen = () => {
               {error?.data?.message || 'Failed to load products.'}
             </Message>
           ) : (
-            <div className='grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-5'>
+            <div className='grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-5 lg:gap-x-6'>
               {products.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
@@ -118,71 +116,122 @@ const HomeScreen = () => {
         </div>
       </section>
 
-      {/* Section 3: Editorial Group Campaign */}
+      {/* Section 5: More Than a T-Shirt — Editorial & Interactive Shop the Look */}
       <CampaignBanner
         variant='editorial'
         image={CAMPAIGN_IMAGES.groupCampaign}
         layout={CAMPAIGN_IMAGES.groupCampaign.layout}
         alignment={CAMPAIGN_IMAGES.groupCampaign.alignment}
         orientation={CAMPAIGN_IMAGES.groupCampaign.orientation}
-        eyebrow='Editorial // 01'
+        eyebrow='EDITORIAL // 01'
         title={
           <>
             MORE THAN A{' '}
             <span className='whitespace-nowrap'>T&#8209;SHIRT.</span>
           </>
         }
-        subtitle='We started with a single obsession: perfecting the everyday oversized tee for Indian streets. Drop-shoulder geometry, structured drape, and zero loud clutter—just five considered pieces made to anchor your daily uniform.'
-        primaryCta={{ to: '/shop', label: 'Shop Drop 001' }}
+        subtitle='Five designs. Five expressions of individuality. Built around oversized silhouettes, bold graphics, and everyday movement. DROP 001 is designed to let you wear your identity without compromise.'
+        primaryCta={{ to: '/shop', label: 'SHOP DROP 001' }}
+        hotspots={CAMPAIGN_IMAGES.shopTheLookHotspots}
+        products={products}
       />
 
-      {/* Section 4: Streetwear Lookbook Gallery */}
+      {/* Section 6: Streetwear Editorial Lookbook */}
       <LookbookGallery items={LOOKBOOK_IMAGES} />
 
-      {/* Section 5: Brand Philosophy + Editorial Study */}
-      <section className='border-t border-[#E5E5E5] bg-white'>
-        <div className='mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 space-y-10'>
-          <div className='grid grid-cols-1 gap-8 lg:grid-cols-12'>
-            <div className='lg:col-span-5'>
-              <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
-                Philosophy
+      {/* Section 7: Wear Your Vibe — Brand Philosophy (Typography-Driven Dark Statement) */}
+      <section className='bg-[#181818] text-[#FAF9F6]'>
+        <div className='mx-auto max-w-[1400px] px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24 space-y-12'>
+          <div className='grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end'>
+            <div className='lg:col-span-6 space-y-3'>
+              <p className='text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FAF9F6]/65'>
+                THE SWAGGIN PHILOSOPHY
               </p>
-              <h2 className='mt-2.5 font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
+              <h2 className='font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-[#FAF9F6]'>
                 WEAR YOUR VIBE.
               </h2>
             </div>
-            <div className='lg:col-span-7 space-y-4 text-sm sm:text-base text-[#737373] leading-relaxed'>
-              <p>
-                Swaggin is built around intentional restraint. Instead of
-                flooding our storefront with hundreds of generic SKUs, we launch
-                in focused drops—starting with five oversized silhouettes
-                crafted for real wearability across Indian climates.
-              </p>
-              <p>
-                Every cut is proportioned for movement, layered effortlessly
-                with denim, cargos, or shorts, and designed to hold its boxy
-                frame wear after wear.
+            <div className='lg:col-span-6 lg:text-right'>
+              <p className='text-base sm:text-lg text-[#FAF9F6]/85'>
+                Not made to fit in. Made to feel like you.
               </p>
             </div>
           </div>
 
-          <EditorialImageGrid images={CAMPAIGN_IMAGES.editorialPair} />
+          <div className='grid grid-cols-1 border-y border-white/15 divide-y divide-white/15 md:grid-cols-3 md:divide-y-0 md:divide-x'>
+            <div className='py-6 md:py-8 md:pr-8 space-y-2'>
+              <p className='text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FAF9F6]/50'>
+                01
+              </p>
+              <h3 className='font-display text-lg font-semibold uppercase tracking-wide text-[#FAF9F6]'>
+                Intentional Fit
+              </h3>
+              <p className='text-sm text-[#FAF9F6]/70'>
+                Oversized. Structured. Effortless.
+              </p>
+            </div>
+
+            <div className='py-6 md:py-8 md:px-8 space-y-2'>
+              <p className='text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FAF9F6]/50'>
+                02
+              </p>
+              <h3 className='font-display text-lg font-semibold uppercase tracking-wide text-[#FAF9F6]'>
+                Individual Identity
+              </h3>
+              <p className='text-sm text-[#FAF9F6]/70'>
+                Express yourself through design.
+              </p>
+            </div>
+
+            <div className='py-6 md:py-8 md:pl-8 space-y-2'>
+              <p className='text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FAF9F6]/50'>
+                03
+              </p>
+              <h3 className='font-display text-lg font-semibold uppercase tracking-wide text-[#FAF9F6]'>
+                Focused Drops
+              </h3>
+              <p className='text-sm text-[#FAF9F6]/70'>
+                Considered collections, not endless clutter.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <Link
+              to='/about'
+              className='inline-flex items-center gap-2.5 border border-[#FAF9F6]/45 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF9F6] transition-colors hover:bg-[#FAF9F6] hover:text-[#181818]'
+            >
+              DISCOVER OUR STORY
+              <ArrowRight className='h-4 w-4' />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Section 6: Brand Benefits */}
+      {/* Section 8: Customer Assurance */}
       {benefits.length > 0 && (
-        <section className='border-t border-[#E5E5E5] bg-[#FAF9F6]'>
-          <div className='mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8'>
-            <div className='grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4'>
-              {benefits.map((b) => {
+        <section className='border-b border-[#E5E5E5] bg-[#FAF9F6]'>
+          <div className='mx-auto max-w-[1400px] px-4 py-10 sm:px-6 lg:px-10'>
+            <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#E5E5E5]'>
+              {benefits.map((b, idx) => {
                 const Icon = benefitIcons[b.key] || ShieldCheck;
                 return (
-                  <div key={b.key} className='space-y-2'>
-                    <Icon className='h-5 w-5 text-[#171717]' strokeWidth={1.6} />
-                    <h3 className='font-display text-sm font-semibold uppercase tracking-[0.12em] text-[#171717]'>
-                      {b.title}
-                    </h3>
+                  <div
+                    key={b.key}
+                    className={`space-y-1.5 ${
+                      idx === 0
+                        ? 'lg:pr-6'
+                        : idx === benefits.length - 1
+                          ? 'lg:pl-6'
+                          : 'lg:px-6'
+                    }`}
+                  >
+                    <div className='flex items-center gap-2.5'>
+                      <Icon className='h-4 w-4 text-[#171717]' strokeWidth={1.6} />
+                      <h3 className='font-display text-xs font-semibold uppercase tracking-[0.14em] text-[#171717]'>
+                        {b.title}
+                      </h3>
+                    </div>
                     <p className='text-xs text-[#737373] leading-relaxed'>
                       {b.description}
                     </p>
@@ -194,17 +243,18 @@ const HomeScreen = () => {
         </section>
       )}
 
-      {/* Section 7: Newsletter */}
-      <section className='border-t border-[#E5E5E5] bg-[#171717] text-[#FAF9F6]'>
-        <div className='mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8'>
-          <p className='text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C6F432]'>
+      {/* Section 9: Newsletter Subscription */}
+      <section className='border-b border-[#E5E5E5] bg-[#F0EEE9] text-[#171717]'>
+        <div className='mx-auto max-w-2xl px-4 py-14 text-center sm:px-6 sm:py-20'>
+          <p className='text-[11px] font-semibold uppercase tracking-[0.22em] text-[#737373]'>
             Early Access
           </p>
-          <h2 className='mt-3 font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight'>
-            STAY AHEAD OF THE NEXT DROP.
+          <h2 className='mt-3 font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
+            DON&apos;T MISS THE NEXT DROP.
           </h2>
-          <p className='mt-3 text-sm text-[#FAF9F6]/75'>
-            Receive updates on restocks and upcoming Swaggin releases. No spam.
+          <p className='mt-3 text-sm text-[#737373]'>
+            Be the first to know about upcoming drops, new designs, and updates
+            from SWAGGIN.
           </p>
 
           <form onSubmit={handleNewsletterSubmit} className='mt-8 space-y-4'>
@@ -216,23 +266,23 @@ const HomeScreen = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder='Enter your email address'
                 aria-label='Email address for drop updates'
-                className='h-12 w-full border border-[#FAF9F6]/25 bg-white/5 px-4 text-sm text-[#FAF9F6] placeholder:text-[#FAF9F6]/50 focus:border-[#FAF9F6] focus:outline-none'
+                className='h-12 w-full border border-[#D4D4D4] bg-white px-4 text-sm text-[#171717] placeholder:text-[#737373] focus:border-[#171717] focus:outline-none'
               />
               <button
                 type='submit'
                 disabled={subscribing}
-                className='h-12 shrink-0 bg-[#FAF9F6] px-7 text-xs font-semibold uppercase tracking-[0.18em] text-[#171717] transition-colors hover:bg-[#E5E5E5] disabled:opacity-50'
+                className='h-12 shrink-0 bg-[#181818] px-7 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF9F6] transition-colors hover:bg-[#2a2a2a] disabled:opacity-50'
               >
-                {subscribing ? 'Subscribing...' : 'Notify Me'}
+                {subscribing ? 'Subscribing...' : 'Subscribe'}
               </button>
             </div>
 
-            <label className='inline-flex items-center gap-2.5 text-xs text-[#FAF9F6]/80 cursor-pointer'>
+            <label className='inline-flex items-center gap-2.5 text-xs text-[#737373] cursor-pointer'>
               <input
                 type='checkbox'
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                className='h-4 w-4 accent-[#FAF9F6]'
+                className='h-4 w-4 accent-[#171717]'
               />
               <span>
                 I agree to receive email updates from Swaggin regarding drops and
