@@ -3,74 +3,9 @@ import { ArrowRight, PackageCheck, ShieldCheck, Ruler } from 'lucide-react';
 import Meta from '../components/Meta';
 import Message from '../components/Message';
 import { SizeChartTable } from '../components/SizeGuideModal';
+import AboutScreen from './AboutScreen';
 
-export const AboutScreen = () => (
-  <div className='mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8'>
-    <Meta
-      title='About Us | SWAGGIN'
-      description='Swaggin is a direct-to-consumer Indian streetwear brand built around disciplined drops and oversized silhouettes.'
-      canonicalPath='/about'
-    />
-    <div className='grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start'>
-      <div className='lg:col-span-7 space-y-6'>
-        <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
-          About Swaggin
-        </p>
-        <h1 className='font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-[#171717]'>
-          WEAR YOUR VIBE.
-        </h1>
-        <div className='space-y-4 text-base text-[#737373] leading-relaxed'>
-          <p>
-            Swaggin is an independent direct-to-consumer Indian streetwear
-            label focused on clean silhouettes, heavyweight comfort, and honest
-            pricing.
-          </p>
-          <p>
-            We launch in disciplined, small-batch drops rather than endless
-            seasonal catalogs. Drop 001 introduces five oversized T-shirts
-            engineered around one refined drop-shoulder fit.
-          </p>
-        </div>
-        <div className='pt-2'>
-          <Link
-            to='/shop'
-            className='inline-flex items-center gap-2 bg-[#171717] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6] hover:bg-[#2a2a2a]'
-          >
-            Explore Drop 001
-            <ArrowRight className='h-4 w-4' />
-          </Link>
-        </div>
-      </div>
-
-      <div className='lg:col-span-5 grid grid-cols-1 gap-4'>
-        <div className='border border-[#E5E5E5] bg-white p-6 space-y-2'>
-          <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[#737373]'>
-            01 / Silhouette
-          </p>
-          <h2 className='font-display text-lg font-bold uppercase text-[#171717]'>
-            240 GSM Boxy Cut
-          </h2>
-          <p className='text-sm text-[#737373]'>
-            Engineered for structured drop-shoulder drape and breathable everyday
-            wear across Indian weather.
-          </p>
-        </div>
-        <div className='border border-[#E5E5E5] bg-white p-6 space-y-2'>
-          <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[#737373]'>
-            02 / Release Cadence
-          </p>
-          <h2 className='font-display text-lg font-bold uppercase text-[#171717]'>
-            Focused Five-Piece Drops
-          </h2>
-          <p className='text-sm text-[#737373]'>
-            No filler SKUs. Every graphic and colourway in Drop 001 is curated
-            to stand alone.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-);
+export { AboutScreen };
 
 export const ContactScreen = () => (
   <div className='mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8'>
