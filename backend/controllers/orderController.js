@@ -12,6 +12,24 @@ import {
   getStoreConfig,
   ORDER_FULFILMENT_STATUSES,
 } from '../config/storeConfig.js';
+import { logSecurityEvent } from '../utils/logger.js';
+
+const safeHttpUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (val) => {
+      if (!val) return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Tracking URL must start with http:// or https://' }
+  );
 
 const orderItemInputSchema = z.object({
   productId: z.string().refine((id) => mongoose.Types.ObjectId.isValid(id), {
@@ -34,7 +52,10 @@ function generateOrderNumber() {
 // @access  Private
 const addOrderItems = asyncHandler(async (req, res) => {
   const schema = z.object({
-    orderItems: z.array(orderItemInputSchema).min(1, 'No order items'),
+    orderItems: z
+      .array(orderItemInputSchema)
+      .min(1, 'No order items')
+      .max(50, 'Too many items in a single order'),
     shippingAddress: indianAddressSchema,
     paymentMethod: z.enum(['Razorpay', 'COD']).default('Razorpay'),
   });
@@ -65,12 +86,16 @@ const addOrderItems = asyncHandler(async (req, res) => {
     );
   }
 
-  // Merge any duplicate product+variant lines in request safely
+  // Merge any duplicate product+variant lines in request safely and enforce per-SKU max qty
   const mergedMap = new Map();
   for (const item of orderItems) {
     const key = `${item.productId}::${item.variantId}`;
     const existing = mergedMap.get(key);
     if (existing) {
+      if (existing.qty + item.qty > 20) {
+        res.status(400);
+        throw new Error('Maximum 20 units per size/variant allowed per order');
+      }
       existing.qty += item.qty;
     } else {
       mergedMap.set(key, { ...item });
@@ -268,7 +293,7 @@ const updateOrderFulfilment = asyncHandler(async (req, res) => {
     fulfilmentStatus: z.enum(ORDER_FULFILMENT_STATUSES),
     courierName: z.string().trim().max(80).optional(),
     trackingNumber: z.string().trim().max(120).optional(),
-    trackingUrl: z.string().trim().max(300).optional(),
+    trackingUrl: safeHttpUrl.optional(),
   });
 
   const parsed = schema.safeParse(req.body);
@@ -328,7 +353,12 @@ const updateOrderFulfilment = asyncHandler(async (req, res) => {
 const getOrders = asyncHandler(async (req, res) => {
   const filter = {};
   if (req.query.status) {
-    filter.fulfilmentStatus = req.query.status;
+    const status = String(req.query.status);
+    if (!ORDER_FULFILMENT_STATUSES.includes(status)) {
+      res.status(400);
+      throw new Error('Invalid order status filter');
+    }
+    filter.fulfilmentStatus = status;
   }
 
   if (req.query.search) {

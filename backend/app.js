@@ -1,10 +1,11 @@
-import path from 'path';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import cors from 'cors';
-import rateLimit from 'express-rate-limit';
 import productRoutes from './routes/productRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -17,25 +18,76 @@ import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 import {
   sanitizeNoSql,
   csrfOriginCheck,
+  noCacheSensitive,
+  permissionsPolicy,
 } from './middleware/securityMiddleware.js';
+import { apiLimiter } from './middleware/rateLimiters.js';
 
 dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const ROOT_DIR = path.resolve(path.dirname(__filename), '..');
 
 export function createApp() {
   const app = express();
 
+  const isProduction = process.env.NODE_ENV === 'production';
+
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
 
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
-      contentSecurityPolicy: false,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      hsts: isProduction
+        ? { maxAge: 31536000, includeSubDomains: true }
+        : false,
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          defaultSrc: ["'self'"],
+          baseUri: ["'self'"],
+          objectSrc: ["'none'"],
+          frameAncestors: ["'self'"],
+          scriptSrc: ["'self'", 'https://checkout.razorpay.com'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https://*.razorpay.com'],
+          connectSrc: [
+            "'self'",
+            'https://api.razorpay.com',
+            'https://lumberjack.razorpay.com',
+            'https://checkout.razorpay.com',
+          ],
+          frameSrc: [
+            "'self'",
+            'https://api.razorpay.com',
+            'https://checkout.razorpay.com',
+          ],
+          formAction: ["'self'", 'https://api.razorpay.com'],
+          upgradeInsecureRequests: isProduction ? [] : null,
+        },
+      },
     })
   );
+  app.use(permissionsPolicy);
 
-  const allowedOrigins = process.env.ALLOWED_ORIGINS
-    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
+  const envOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',')
     : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+
+  const allowedOrigins = Array.from(
+    new Set(
+      [
+        ...envOrigins,
+        process.env.SITE_URL || '',
+        process.env.RENDER_EXTERNAL_URL || '',
+      ]
+        .map((o) => String(o).trim().replace(/\/$/, ''))
+        .filter(Boolean)
+    )
+  );
 
   app.use(
     cors((req, callback) => {
@@ -56,7 +108,9 @@ export function createApp() {
       ) {
         return callback(null, { origin: true, credentials: true });
       }
-      return callback(new Error(`CORS origin not allowed: ${origin}`));
+      const corsErr = new Error('CORS origin not allowed');
+      corsErr.statusCode = 403;
+      return callback(corsErr);
     })
   );
 
@@ -75,44 +129,37 @@ export function createApp() {
   app.use(sanitizeNoSql);
   app.use(csrfOriginCheck(allowedOrigins));
 
-  const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: process.env.NODE_ENV === 'test' ? 1000 : 300,
-    standardHeaders: true,
-    legacyHeaders: false,
-  });
-
-  const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: process.env.NODE_ENV === 'test' ? 200 : 30,
-    message: {
-      message: 'Too many authentication attempts. Try again shortly.',
-    },
-    standardHeaders: true,
-    legacyHeaders: false,
-  });
-
   app.use('/api', apiLimiter);
-  app.use('/api/users/auth', authLimiter);
+
+  app.get('/api/health', (req, res) => {
+    res.status(200).json({
+      status: 'ok',
+      environment: process.env.NODE_ENV || 'development',
+      db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    });
+  });
 
   app.use('/api/products', productRoutes);
   app.use('/api/categories', categoryRoutes);
-  app.use('/api/users', userRoutes);
-  app.use('/api/orders', orderRoutes);
-  app.use('/api/payments', paymentRoutes);
+  app.use('/api/users', noCacheSensitive, userRoutes);
+  app.use('/api/orders', noCacheSensitive, orderRoutes);
+  app.use('/api/payments', noCacheSensitive, paymentRoutes);
   app.use('/api/store', storeRoutes);
-  app.use('/api/upload', uploadRoutes);
+  app.use('/api/upload', noCacheSensitive, uploadRoutes);
   app.get('/sitemap.xml', getSitemapXml);
 
-  const __dirname = path.resolve();
-  const uploadsPath = path.join(__dirname, '/uploads');
-  app.use('/uploads', express.static(uploadsPath));
+  const uploadsPath = path.join(ROOT_DIR, 'uploads');
+  app.use('/uploads', express.static(uploadsPath, { dotfiles: 'deny' }));
 
   if (process.env.NODE_ENV === 'production') {
-    app.use(express.static(path.join(__dirname, '/frontend/build')));
-    app.get('*', (req, res) =>
-      res.sendFile(path.resolve(__dirname, 'frontend', 'build', 'index.html'))
-    );
+    const buildDir = path.join(ROOT_DIR, 'frontend', 'build');
+    app.use(express.static(buildDir, { dotfiles: 'deny' }));
+    app.get('*', (req, res, next) => {
+      if (req.path === '/api' || req.path.startsWith('/api/')) {
+        return next();
+      }
+      return res.sendFile(path.join(buildDir, 'index.html'));
+    });
   } else {
     app.get('/', (req, res) => {
       res.send('Swaggin API is running...');

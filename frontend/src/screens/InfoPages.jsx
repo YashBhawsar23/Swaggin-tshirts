@@ -134,7 +134,7 @@ export const ShippingPolicyScreen = () => (
     sections={[
       {
         heading: 'Shipping Rates (India)',
-        body: 'Orders below ₹999 incur a standard shipping charge of ₹99. Orders of ₹999 and above qualify for complimentary standard shipping.',
+        body: 'Free standard shipping across India applies automatically to all orders with no minimum order value.',
       },
       {
         heading: 'Order Tracking',

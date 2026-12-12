@@ -12,6 +12,7 @@ import {
 } from '../controllers/productController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 import checkObjectId from '../middleware/checkObjectId.js';
+import { writeLimiter } from '../middleware/rateLimiters.js';
 
 const router = express.Router();
 
@@ -19,7 +20,9 @@ async function attachOptionalUser(req, res, next) {
   const token = req.cookies?.jwt;
   if (token) {
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ['HS256'],
+      });
       req.user = await User.findById(decoded.userId).select('-password');
     } catch {
       req.user = null;
@@ -34,7 +37,9 @@ router
   .post(protect, admin, createProduct);
 
 router.get('/top', getTopProducts);
-router.route('/:id/reviews').post(protect, checkObjectId, createProductReview);
+router
+  .route('/:id/reviews')
+  .post(protect, writeLimiter, checkObjectId, createProductReview);
 
 router
   .route('/:id')

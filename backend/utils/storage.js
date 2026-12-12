@@ -1,8 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
+const __filename = fileURLToPath(import.meta.url);
+const ROOT_DIR = path.resolve(path.dirname(__filename), '../..');
+const UPLOAD_DIR = path.join(ROOT_DIR, 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 export const ALLOWED_IMAGE_MIME_TYPES = new Set([

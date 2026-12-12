@@ -11,6 +11,7 @@ import {
 } from '../slices/usersApiSlice';
 import { setCredentials } from '../slices/authSlice';
 import { setWishlistIds } from '../slices/wishlistSlice';
+import { sanitizeRedirectPath } from '../utils/security';
 
 const RegisterScreen = () => {
   const [name, setName] = useState('');
@@ -31,7 +32,7 @@ const RegisterScreen = () => {
 
   const { search } = useLocation();
   const sp = new URLSearchParams(search);
-  const redirect = sp.get('redirect') || '/';
+  const redirect = sanitizeRedirectPath(sp.get('redirect'));
 
   useEffect(() => {
     if (userInfo) {

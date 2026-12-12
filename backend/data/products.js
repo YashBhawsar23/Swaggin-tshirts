@@ -36,7 +36,7 @@ const products = [
         sortOrder: 2,
       },
     ],
-    sellingPricePaise: 149900, // ₹1,499 sample dev price
+    sellingPricePaise: 59900, // ₹599 selling price
     mrpPaise: 199900, // ₹1,999 sample dev MRP
     currency: 'INR',
     isFeatured: true,
@@ -90,7 +90,7 @@ const products = [
         sortOrder: 2,
       },
     ],
-    sellingPricePaise: 149900, // ₹1,499 sample dev price
+    sellingPricePaise: 59900, // ₹599 selling price
     mrpPaise: 189900, // ₹1,899 sample dev MRP
     currency: 'INR',
     isFeatured: true,
@@ -143,7 +143,7 @@ const products = [
         sortOrder: 2,
       },
     ],
-    sellingPricePaise: 169900, // ₹1,699 sample dev price
+    sellingPricePaise: 59900, // ₹599 selling price
     mrpPaise: 219900, // ₹2,199 sample dev MRP
     currency: 'INR',
     isFeatured: true,
@@ -196,7 +196,7 @@ const products = [
         sortOrder: 2,
       },
     ],
-    sellingPricePaise: 159900, // ₹1,599 sample dev price
+    sellingPricePaise: 59900, // ₹599 selling price
     mrpPaise: 199900, // ₹1,999 sample dev MRP
     currency: 'INR',
     isFeatured: false,
@@ -249,7 +249,7 @@ const products = [
         sortOrder: 2,
       },
     ],
-    sellingPricePaise: 159900, // ₹1,599 sample dev price
+    sellingPricePaise: 59900, // ₹599 selling price
     mrpPaise: 199900, // ₹1,999 sample dev MRP
     currency: 'INR',
     isFeatured: true,

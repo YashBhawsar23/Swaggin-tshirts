@@ -1,8 +1,9 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { safeStorageGetJson } from '../utils/security';
 
-const stored = localStorage.getItem('swaggin_wishlist');
+const parsedWishlist = safeStorageGetJson('swaggin_wishlist', []);
 const initialState = {
-  productIds: stored ? JSON.parse(stored) : [],
+  productIds: Array.isArray(parsedWishlist) ? parsedWishlist : [],
 };
 
 const wishlistSlice = createSlice({
