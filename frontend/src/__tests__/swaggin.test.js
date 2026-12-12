@@ -22,6 +22,11 @@ import {
   resolveProductGallery,
   resolveProductCardImages,
 } from '../config/imageConfig';
+import {
+  sanitizeRedirectPath,
+  sanitizeExternalUrl,
+  safeStorageGetJson,
+} from '../utils/security';
 
 const sampleProduct = {
   _id: 'prod_1',
@@ -74,15 +79,15 @@ describe('Swaggin Currency, Cart, Wishlist & UI Tests', () => {
         variantId: 'v_m',
         name: 'Midnight Oversized Tee',
         size: 'M',
-        unitPricePaise: 50000, // ₹500
+        unitPricePaise: 59900, // ₹599
         stock: 5,
         qty: 1,
       })
     );
 
-    // Below ₹999 => ₹99 shipping
-    expect(state.itemsPricePaise).toBe(50000);
-    expect(state.shippingPricePaise).toBe(9900);
+    // Free shipping on all orders
+    expect(state.itemsPricePaise).toBe(59900);
+    expect(state.shippingPricePaise).toBe(0);
     expect(state.totalPricePaise).toBe(59900);
 
     // Same product, different size L
@@ -93,15 +98,14 @@ describe('Swaggin Currency, Cart, Wishlist & UI Tests', () => {
         variantId: 'v_l',
         name: 'Midnight Oversized Tee',
         size: 'L',
-        unitPricePaise: 50000,
+        unitPricePaise: 59900,
         stock: 5,
         qty: 1,
       })
     );
 
     expect(state.cartItems).toHaveLength(2);
-    // ₹1,000 >= ₹999 => FREE shipping
-    expect(state.itemsPricePaise).toBe(100000);
+    expect(state.itemsPricePaise).toBe(119800);
     expect(state.shippingPricePaise).toBe(0);
 
     state = cartReducer(
@@ -245,5 +249,24 @@ describe('Swaggin Currency, Cart, Wishlist & UI Tests', () => {
     expect(whiteCard.primary.src).toBe('/images/products/white/front-01.webp');
     expect(whiteCard.secondary.src).toBe('/images/products/white/back-01.webp');
     expect(resolveProductGallery({ slug: 'rebel-oversized-tee', name: 'Rebel Oversized Tee' })).toHaveLength(6);
+  });
+
+  test('sanitizes internal redirect paths, external URLs, and malformed storage safely', () => {
+    expect(sanitizeRedirectPath('/shipping')).toBe('/shipping');
+    expect(sanitizeRedirectPath('/shop?category=tees')).toBe('/shop?category=tees');
+    expect(sanitizeRedirectPath('//evil.com')).toBe('/');
+    expect(sanitizeRedirectPath('https://evil.com')).toBe('/');
+    expect(sanitizeRedirectPath('javascript:alert(1)')).toBe('/');
+    expect(sanitizeRedirectPath('/\\evil.com')).toBe('/');
+
+    expect(sanitizeExternalUrl('https://track.example.com/123')).toBe(
+      'https://track.example.com/123'
+    );
+    expect(sanitizeExternalUrl('javascript:alert(1)')).toBeNull();
+    expect(sanitizeExternalUrl('data:text/html,<script>1</script>')).toBeNull();
+
+    localStorage.setItem('corrupted_key', '{bad-json');
+    expect(safeStorageGetJson('corrupted_key', [])).toEqual([]);
+    expect(localStorage.getItem('corrupted_key')).toBeNull();
   });
 });

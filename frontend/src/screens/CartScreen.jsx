@@ -37,12 +37,12 @@ const CartScreen = () => {
   const [toggleWishlistApi] = useToggleWishlistApiMutation();
 
   const freeThreshold =
-    storeConfig?.shipping?.freeShippingThresholdPaise ?? 99900;
+    storeConfig?.shipping?.freeShippingThresholdPaise ?? 0;
   const remainingForFreeShipping = Math.max(0, freeThreshold - itemsPricePaise);
-  const shippingProgress = Math.min(
-    100,
-    Math.round((itemsPricePaise / freeThreshold) * 100)
-  );
+  const shippingProgress =
+    freeThreshold <= 0
+      ? 100
+      : Math.min(100, Math.round((itemsPricePaise / freeThreshold) * 100));
   const totalCount = cartItems.reduce((a, c) => a + c.qty, 0);
 
   const handleMoveToWishlist = async (item) => {

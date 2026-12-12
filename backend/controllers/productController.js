@@ -5,9 +5,19 @@ import Product from '../models/productModel.js';
 import Category from '../models/categoryModel.js';
 import { PRODUCT_TYPES, SIZE_SYSTEMS } from '../config/storeConfig.js';
 
+const safeImageUrlRegex = /^(https?:\/\/|\/images\/|\/uploads\/)/i;
+
 const imageSchema = z.object({
-  url: z.string().trim().min(1),
-  alt: z.string().trim().optional().default(''),
+  url: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .refine(
+      (val) => safeImageUrlRegex.test(val),
+      'Image URL must be an /images/, /uploads/, or http(s) URL'
+    ),
+  alt: z.string().trim().max(200).optional().default(''),
   isPrimary: z.boolean().optional().default(false),
   sortOrder: z.number().int().min(0).optional().default(0),
 });
@@ -68,14 +78,23 @@ const getProducts = asyncHandler(async (req, res) => {
     req.query.includeInactive === 'true' && Boolean(req.user?.isAdmin);
 
   const filter = {};
+  let activeCategoryIds = null;
   if (!includeInactive) {
     filter.isActive = true;
     const activeCategories = await Category.find({ isActive: true }).select('_id');
+    activeCategoryIds = new Set(activeCategories.map((c) => c._id.toString()));
     filter.category = { $in: activeCategories.map((c) => c._id) };
   }
 
   if (req.query.category) {
     if (mongoose.Types.ObjectId.isValid(req.query.category)) {
+      if (
+        !includeInactive &&
+        activeCategoryIds &&
+        !activeCategoryIds.has(String(req.query.category))
+      ) {
+        return res.json({ products: [], page: 1, pages: 1, total: 0 });
+      }
       filter.category = req.query.category;
     } else {
       const cat = await Category.findOne({ slug: req.query.category });

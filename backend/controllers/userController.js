@@ -5,6 +5,11 @@ import generateToken from '../utils/generateToken.js';
 import User from '../models/userModel.js';
 import Product from '../models/productModel.js';
 import { INDIAN_STATES_AND_UTS } from '../config/storeConfig.js';
+import { logSecurityEvent } from '../utils/logger.js';
+
+const strongPasswordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,128}$/;
+const STRONG_PASSWORD_MESSAGE =
+  'Password must be 8–128 characters and include at least one letter and one number';
 
 const indianPhoneRegex = /^[6-9]\d{9}$/;
 const indianPinRegex = /^[1-9]\d{5}$/;
@@ -75,8 +80,17 @@ const authUser = asyncHandler(async (req, res) => {
 
   if (user && (await user.matchPassword(parsed.data.password))) {
     generateToken(res, user._id);
+    logSecurityEvent('info', 'auth.login_success', {
+      ip: req.ip,
+      userId: user._id.toString(),
+      isAdmin: user.isAdmin,
+    });
     res.json(formatUserResponse(user));
   } else {
+    logSecurityEvent('warn', 'auth.login_failed', {
+      ip: req.ip,
+      email: parsed.data.email.toLowerCase(),
+    });
     res.status(401);
     throw new Error('Invalid email or password');
   }
@@ -91,8 +105,7 @@ const registerUser = asyncHandler(async (req, res) => {
     email: z.string().trim().email('Enter a valid email address'),
     password: z
       .string()
-      .min(6, 'Password must be at least 6 characters')
-      .max(128),
+      .regex(strongPasswordRegex, STRONG_PASSWORD_MESSAGE),
     phone: z
       .string()
       .trim()
@@ -134,6 +147,7 @@ const logoutUser = (req, res) => {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',
+    path: '/',
   });
   res.status(200).json({ message: 'Logged out successfully' });
 };
@@ -170,7 +184,10 @@ const updateUserProfile = asyncHandler(async (req, res) => {
       .optional()
       .or(z.literal('')),
     currentPassword: z.string().optional(),
-    newPassword: z.string().min(6).max(128).optional(),
+    newPassword: z
+      .string()
+      .regex(strongPasswordRegex, STRONG_PASSWORD_MESSAGE)
+      .optional(),
   });
 
   const parsed = schema.safeParse(req.body);
@@ -246,6 +263,11 @@ const addUserAddress = asyncHandler(async (req, res) => {
 // @route   PUT /api/users/addresses/:addressId
 // @access  Private
 const updateUserAddress = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.addressId)) {
+    res.status(400);
+    throw new Error('Invalid address ID');
+  }
+
   const parsed = indianAddressSchema.partial().safeParse(req.body);
   if (!parsed.success) {
     res.status(400);
@@ -274,6 +296,11 @@ const updateUserAddress = asyncHandler(async (req, res) => {
 // @route   DELETE /api/users/addresses/:addressId
 // @access  Private
 const deleteUserAddress = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.addressId)) {
+    res.status(400);
+    throw new Error('Invalid address ID');
+  }
+
   const user = await User.findById(req.user._id);
   const address = user?.addresses.id(req.params.addressId);
   if (!address) {
@@ -374,6 +401,10 @@ const mergeWishlist = asyncHandler(async (req, res) => {
 // @route   DELETE /api/users/wishlist/:productId
 // @access  Private
 const removeFromWishlist = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.productId)) {
+    res.status(400);
+    throw new Error('Invalid product ID');
+  }
   const user = await User.findById(req.user._id);
   user.wishlist = user.wishlist.filter(
     (id) => id.toString() !== req.params.productId
@@ -425,19 +456,58 @@ const getUserById = asyncHandler(async (req, res) => {
 // @route   PUT /api/users/:id
 // @access  Private/Admin
 const updateUser = asyncHandler(async (req, res) => {
+  const schema = z.object({
+    name: z.string().trim().min(2).max(80).optional(),
+    email: z.string().trim().email().optional(),
+    isAdmin: z.boolean().optional(),
+  });
+
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400);
+    throw new Error(parsed.error.errors.map((e) => e.message).join(', '));
+  }
+
   const user = await User.findById(req.params.id);
   if (!user) {
     res.status(404);
     throw new Error('User not found');
   }
 
-  user.name = req.body.name || user.name;
-  user.email = req.body.email ? req.body.email.toLowerCase() : user.email;
-  if (req.body.isAdmin !== undefined) {
-    user.isAdmin = Boolean(req.body.isAdmin);
+  if (
+    user._id.toString() === req.user._id.toString() &&
+    parsed.data.isAdmin === false
+  ) {
+    res.status(400);
+    throw new Error('Cannot remove your own admin privileges');
+  }
+
+  if (parsed.data.email && parsed.data.email.toLowerCase() !== user.email) {
+    const emailTaken = await User.findOne({
+      email: parsed.data.email.toLowerCase(),
+      _id: { $ne: user._id },
+    });
+    if (emailTaken) {
+      res.status(409);
+      throw new Error('Email is already registered');
+    }
+    user.email = parsed.data.email.toLowerCase();
+  }
+
+  if (parsed.data.name !== undefined) {
+    user.name = parsed.data.name;
+  }
+  if (parsed.data.isAdmin !== undefined) {
+    user.isAdmin = parsed.data.isAdmin;
   }
 
   const updatedUser = await user.save();
+  logSecurityEvent('info', 'admin.user_updated', {
+    adminId: req.user._id.toString(),
+    targetUserId: updatedUser._id.toString(),
+    isAdmin: updatedUser.isAdmin,
+  });
+
   res.json({
     _id: updatedUser._id,
     name: updatedUser.name,

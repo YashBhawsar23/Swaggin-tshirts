@@ -9,6 +9,7 @@ import Message from '../components/Message';
 import ProductImage from '../components/ProductImage';
 import { resolveProductCardImages } from '../config/imageConfig';
 import { formatINR } from '../utils/currency';
+import { sanitizeExternalUrl } from '../utils/security';
 import {
   useGetOrderDetailsQuery,
   useGetPaymentConfigQuery,
@@ -274,14 +275,16 @@ const OrderScreen = () => {
                 {order.shippingDetails.courierName || 'Assigned'} ·{' '}
                 <strong>Tracking #:</strong>{' '}
                 {order.shippingDetails.trackingNumber}
-                {order.shippingDetails.trackingUrl && (
+                {sanitizeExternalUrl(order.shippingDetails.trackingUrl) && (
                   <>
                     {' '}
                     ·{' '}
                     <a
-                      href={order.shippingDetails.trackingUrl}
+                      href={sanitizeExternalUrl(
+                        order.shippingDetails.trackingUrl
+                      )}
                       target='_blank'
-                      rel='noreferrer'
+                      rel='noopener noreferrer'
                       className='underline'
                     >
                       Track Shipment

@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import colors from 'colors';
-import users from './data/users.js';
+import { buildSeedUsers } from './data/users.js';
 import categories from './data/categories.js';
 import products from './data/products.js';
 import User from './models/userModel.js';
@@ -13,7 +13,8 @@ dotenv.config();
 
 if (process.env.NODE_ENV === 'production') {
   console.error(
-    'Refusing to run destructive database seeder in production mode.'.red.bold
+    'Refusing to run destructive database seeder in production mode. Use "npm run data:seed" for safe non-destructive seeding.'
+      .red.bold
   );
   process.exit(1);
 }
@@ -22,12 +23,14 @@ await connectDB();
 
 const importData = async () => {
   try {
+    const seedUsers = buildSeedUsers();
+
     await Order.deleteMany();
     await Product.deleteMany();
     await Category.deleteMany();
     await User.deleteMany();
 
-    const createdUsers = await User.insertMany(users);
+    const createdUsers = await User.insertMany(seedUsers);
     const adminUser = createdUsers[0]._id;
 
     const createdCategories = await Category.insertMany(categories);

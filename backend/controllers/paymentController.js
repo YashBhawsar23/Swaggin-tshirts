@@ -1,7 +1,9 @@
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import asyncHandler from '../middleware/asyncHandler.js';
 import Order from '../models/orderModel.js';
 import { getStoreConfig } from '../config/storeConfig.js';
+import { logSecurityEvent } from '../utils/logger.js';
 import {
   getRazorpayClient,
   isRazorpayConfigured,
@@ -27,6 +29,10 @@ const getPaymentConfig = asyncHandler(async (req, res) => {
 // @access  Private
 const createRazorpayOrder = asyncHandler(async (req, res) => {
   const { orderId } = req.body;
+  if (!orderId || !mongoose.Types.ObjectId.isValid(orderId)) {
+    res.status(400);
+    throw new Error('Invalid order ID');
+  }
   const order = await Order.findById(orderId);
 
   if (!order) {
@@ -110,6 +116,11 @@ const verifyRazorpayPayment = asyncHandler(async (req, res) => {
   const { orderId, razorpayOrderId, razorpayPaymentId, razorpaySignature } =
     parsed.data;
 
+  if (!mongoose.Types.ObjectId.isValid(orderId)) {
+    res.status(400);
+    throw new Error('Invalid order ID');
+  }
+
   const order = await Order.findById(orderId);
   if (!order) {
     res.status(404);
@@ -154,6 +165,11 @@ const verifyRazorpayPayment = asyncHandler(async (req, res) => {
   });
 
   if (!isSignatureValid) {
+    logSecurityEvent('warn', 'payment.signature_invalid', {
+      ip: req.ip,
+      userId: req.user._id.toString(),
+      orderId,
+    });
     res.status(400);
     throw new Error('Invalid Razorpay payment signature');
   }
@@ -164,6 +180,12 @@ const verifyRazorpayPayment = asyncHandler(async (req, res) => {
     _id: { $ne: order._id },
   });
   if (duplicate) {
+    logSecurityEvent('warn', 'payment.replay_attempt', {
+      ip: req.ip,
+      userId: req.user._id.toString(),
+      orderId,
+      razorpayPaymentId,
+    });
     res.status(409);
     throw new Error('This Razorpay payment ID has already been applied');
   }
@@ -219,7 +241,18 @@ const verifyRazorpayPayment = asyncHandler(async (req, res) => {
 // @route   POST /api/payments/razorpay/failure
 // @access  Private
 const recordRazorpayFailure = asyncHandler(async (req, res) => {
-  const { orderId, reason } = req.body;
+  const schema = z.object({
+    orderId: z.string().refine((id) => mongoose.Types.ObjectId.isValid(id), {
+      message: 'Invalid order ID',
+    }),
+    reason: z.string().max(120).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400);
+    throw new Error(parsed.error.errors.map((e) => e.message).join(', '));
+  }
+  const { orderId, reason } = parsed.data;
   const order = await Order.findById(orderId);
   if (!order) {
     res.status(404);
@@ -257,6 +290,9 @@ const handleRazorpayWebhook = asyncHandler(async (req, res) => {
   });
 
   if (!isValid) {
+    logSecurityEvent('warn', 'payment.webhook_invalid_signature', {
+      ip: req.ip,
+    });
     res.status(400);
     throw new Error('Invalid Razorpay webhook signature');
   }

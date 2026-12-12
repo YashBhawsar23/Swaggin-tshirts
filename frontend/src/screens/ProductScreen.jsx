@@ -158,7 +158,7 @@ const ProductScreen = () => {
       return;
     }
     dispatch(addToCart(buildCartPayload()));
-    toast.success(`${product.name} (${selectedVariant.size}) added to bag`);
+    toast.success(`Added to bag — ${product.name} (${selectedVariant.size})`);
   };
 
   const handleBuyNow = () => {
@@ -536,7 +536,7 @@ const ProductScreen = () => {
 
             <p className='pt-1 text-[11px] uppercase tracking-[0.12em] text-[#737373]'>
               {product.attributes?.fabricGsm ? `${product.attributes.fabricGsm} GSM Heavyweight Cotton · ` : ''}
-              Complimentary India Shipping Over ₹999
+              Free Shipping Across India
             </p>
           </div>
 
@@ -589,8 +589,7 @@ const ProductScreen = () => {
                 <ChevronDown className='h-4 w-4 transition-transform group-open:rotate-180' />
               </summary>
               <p className='mt-2.5 text-sm text-[#737373] leading-relaxed'>
-                Standard shipping across India is ₹99 and complimentary on
-                orders above ₹999. See our{' '}
+                Free standard shipping across India on all orders. See our{' '}
                 <Link to='/shipping-policy' className='underline text-[#171717]'>
                   Shipping Policy
                 </Link>{' '}

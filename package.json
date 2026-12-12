@@ -4,6 +4,9 @@
   "type": "module",
   "description": "Swaggin — Premium Indian Streetwear D2C E-commerce Platform",
   "main": "backend/server.js",
+  "engines": {
+    "node": ">=20.0.0 <23.0.0"
+  },
   "scripts": {
     "start": "node backend/server.js",
     "server": "nodemon backend/server.js",
@@ -11,6 +14,7 @@
     "dev": "concurrently \"npm run server\" \"npm run tailwind:watch --prefix frontend\" \"npm run client\"",
     "data:import": "node backend/seeder",
     "data:destroy": "node backend/seeder -d",
+    "data:seed": "node backend/seedSafe.js",
     "data:migrate": "node backend/migrate",
     "test:backend": "node --test backend/tests/*.test.js",
     "test:frontend": "npm test --prefix frontend -- --watchAll=false",

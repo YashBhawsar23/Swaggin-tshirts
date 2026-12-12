@@ -60,10 +60,10 @@ export const PAYMENT_STATUSES = ['Pending', 'Paid', 'Failed', 'Refunded'];
 
 export function getStoreConfig() {
   const standardShippingPaise = Number(
-    process.env.STANDARD_SHIPPING_PAISE ?? 9900
+    process.env.STANDARD_SHIPPING_PAISE ?? 0
   );
   const freeShippingThresholdPaise = Number(
-    process.env.FREE_SHIPPING_THRESHOLD_PAISE ?? 99900
+    process.env.FREE_SHIPPING_THRESHOLD_PAISE ?? 0
   );
   const enableCod = process.env.ENABLE_COD === 'true';
   const codFeePaise = Number(process.env.COD_FEE_PAISE ?? 4900);
@@ -77,7 +77,7 @@ export function getStoreConfig() {
       enabled: process.env.ANNOUNCEMENT_ENABLED !== 'false',
       text:
         process.env.ANNOUNCEMENT_TEXT ||
-        'DROP 001 IS LIVE — COMPLIMENTARY SHIPPING ON ORDERS ABOVE ₹999',
+        'DROP 001 IS LIVE — FREE SHIPPING ON ALL ORDERS',
     },
     shipping: {
       standardShippingPaise,
@@ -110,7 +110,7 @@ export function getStoreConfig() {
       {
         key: 'shipping',
         title: 'Pan-India Shipping',
-        description: 'Complimentary standard shipping on orders above ₹999.',
+        description: 'Free standard shipping across India on all orders.',
         enabled: true,
       },
       {

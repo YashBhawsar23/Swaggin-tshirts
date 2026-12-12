@@ -1,0 +1,45 @@
+/* Swaggin minimal monochrome editorial toast overrides */
+.Toastify__toast-container {
+  padding: 0;
+}
+
+.Toastify__toast {
+  border-radius: 0 !important;
+  background-color: #171717 !important;
+  color: #FAF9F6 !important;
+  border: 1px solid #2E2E2E !important;
+  box-shadow: none !important;
+  min-height: 42px !important;
+  padding: 10px 14px !important;
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  line-height: 1.4 !important;
+}
+
+.Toastify__toast--error {
+  border-left: 3px solid #DC2626 !important;
+}
+
+.Toastify__toast--info,
+.Toastify__toast--warning {
+  border-left: 3px solid #FAF9F6 !important;
+}
+
+.Toastify__toast-body {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.Toastify__close-button {
+  color: #A3A3A3 !important;
+  opacity: 1 !important;
+  align-self: center !important;
+  margin-left: 12px !important;
+}
+
+.Toastify__close-button:hover {
+  color: #FAF9F6 !important;
+}

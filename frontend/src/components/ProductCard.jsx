@@ -67,7 +67,7 @@ const ProductCard = ({ product }) => {
         qty: 1,
       })
     );
-    toast.success(`${product.name} (${variant.size}) added to bag`);
+    toast.success(`Added to bag — ${product.name} (${variant.size})`);
   };
 
   const handleToggleWishlist = async (e) => {

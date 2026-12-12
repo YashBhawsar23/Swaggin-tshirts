@@ -5,6 +5,7 @@ process.env.RAZORPAY_WEBHOOK_SECRET = 'test_webhook_secret';
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { createApp } from '../app.js';
@@ -13,6 +14,7 @@ import Category from '../models/categoryModel.js';
 import Product from '../models/productModel.js';
 import Order from '../models/orderModel.js';
 import { verifyRazorpaySignature } from '../utils/razorpay.js';
+import { redactSensitive } from '../utils/logger.js';
 
 const TEST_MONGO_URI =
   process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017/swaggin_test';
@@ -351,5 +353,167 @@ describe('Swaggin Backend Security, Inventory & Payment Tests', () => {
         contentType: 'image/jpeg',
       })
       .expect(400);
+  });
+
+  it('sets security headers, no-store cache control, and hides x-powered-by', async () => {
+    const healthRes = await request(app).get('/api/health').expect(200);
+    assert.equal(healthRes.headers['x-powered-by'], undefined);
+    assert.equal(healthRes.headers['x-content-type-options'], 'nosniff');
+    assert.match(
+      healthRes.headers['content-security-policy'] || '',
+      /object-src 'none'/
+    );
+    assert.match(
+      healthRes.headers['permissions-policy'] || '',
+      /camera=\(\)/
+    );
+
+    const profileRes = await userAAgent.get('/api/users/profile').expect(200);
+    assert.match(profileRes.headers['cache-control'] || '', /no-store/);
+  });
+
+  it('rejects alg=none/forged JWTs, weak passwords, and admin self-demotion', async () => {
+    const fakeHeader = Buffer.from(
+      JSON.stringify({ alg: 'none', typ: 'JWT' })
+    ).toString('base64url');
+    const fakePayload = Buffer.from(
+      JSON.stringify({ userId: new mongoose.Types.ObjectId().toString() })
+    ).toString('base64url');
+    await request(app)
+      .get('/api/users/profile')
+      .set('Cookie', [`jwt=${fakeHeader}.${fakePayload}.`])
+      .expect(401);
+
+    const badSecretToken = jwt.sign(
+      { userId: new mongoose.Types.ObjectId().toString() },
+      'wrong_secret',
+      { algorithm: 'HS256' }
+    );
+    await request(app)
+      .get('/api/users/profile')
+      .set('Cookie', [`jwt=${badSecretToken}`])
+      .expect(401);
+
+    await request(app)
+      .post('/api/users')
+      .send({
+        name: 'Weak User',
+        email: 'weak@swaggin.test',
+        password: 'password', // missing digit
+      })
+      .expect(400);
+
+    const adminUser = await User.findOne({ email: 'admin@swaggin.test' });
+    await adminAgent
+      .put(`/api/users/${adminUser._id}`)
+      .send({ isAdmin: false })
+      .expect(400);
+  });
+
+  it('blocks CSRF cross-origin requests, NoSQL operators, and inactive category queries', async () => {
+    await userAAgent
+      .post('/api/users/logout')
+      .set('Origin', 'https://evil.example')
+      .expect(403);
+
+    await userAAgent
+      .post('/api/users/logout')
+      .set('Referer', 'https://evil.example/csrf.html')
+      .expect(403);
+
+    await request(app)
+      .post('/api/users/auth')
+      .send({
+        email: { $gt: '' },
+        password: { $ne: '' },
+        __proto__: { polluted: true },
+      })
+      .expect(400);
+    assert.equal(({}).polluted, undefined);
+
+    const inactiveCat = await Category.findOne({ slug: 'sneakers' });
+    const hiddenProdsRes = await request(app)
+      .get(`/api/products?category=${inactiveCat._id}`)
+      .expect(200);
+    assert.equal(hiddenProdsRes.body.products.length, 0);
+  });
+
+  it('rejects duplicate SKU qty bypass, bad trackingUrl/image schemes, and invalid ObjectIds', async () => {
+    const validAddress = {
+      fullName: 'Customer A',
+      phone: '9876543210',
+      email: 'customera@swaggin.test',
+      houseFlat: '12B',
+      streetArea: 'MG Road',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      pinCode: '560001',
+      country: 'India',
+    };
+
+    // Split same variant into 2 lines summing > 20 -> rejected
+    await userAAgent
+      .post('/api/orders')
+      .send({
+        orderItems: [
+          {
+            productId: testProduct._id,
+            variantId: testProduct.variants[0]._id,
+            qty: 12,
+          },
+          {
+            productId: testProduct._id,
+            variantId: testProduct.variants[0]._id,
+            qty: 10,
+          },
+        ],
+        shippingAddress: validAddress,
+        paymentMethod: 'Razorpay',
+      })
+      .expect(400);
+
+    // Unsafe javascript: URL in trackingUrl or product image
+    await adminAgent
+      .put(`/api/orders/${testOrderId}/fulfilment`)
+      .send({
+        fulfilmentStatus: 'Shipped',
+        trackingUrl: 'javascript:alert(1)',
+      })
+      .expect(400);
+
+    await adminAgent
+      .put(`/api/products/${testProduct._id}`)
+      .send({
+        images: [{ url: 'javascript:alert(1)' }],
+      })
+      .expect(400);
+
+    // Invalid ObjectIds handled cleanly with 400 (not 500 CastError)
+    await userAAgent
+      .post('/api/payments/razorpay/order')
+      .send({ orderId: 'not-an-objectid' })
+      .expect(400);
+    await userAAgent.delete('/api/users/wishlist/not-an-objectid').expect(400);
+    await userAAgent
+      .put('/api/users/addresses/not-an-objectid')
+      .send({ city: 'Pune' })
+      .expect(400);
+    await request(app).get('/api/missing-endpoint').expect(404);
+  });
+
+  it('redacts passwords, JWTs, cookies, and payment secrets in structured logs', () => {
+    const redacted = redactSensitive({
+      email: 'user@swaggin.test',
+      password: 'Password123!',
+      jwt: 'header.payload.sig',
+      razorpaySignature: 'hex_sig',
+      nested: { cookie: 'jwt=secret', token: 'abc' },
+    });
+    assert.equal(redacted.email, 'user@swaggin.test');
+    assert.equal(redacted.password, '[REDACTED]');
+    assert.equal(redacted.jwt, '[REDACTED]');
+    assert.equal(redacted.razorpaySignature, '[REDACTED]');
+    assert.equal(redacted.nested.cookie, '[REDACTED]');
+    assert.equal(redacted.nested.token, '[REDACTED]');
   });
 });

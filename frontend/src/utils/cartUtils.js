@@ -1,5 +1,5 @@
-export const DEFAULT_SHIPPING_PAISE = 9900; // ₹99
-export const DEFAULT_FREE_SHIPPING_THRESHOLD_PAISE = 99900; // ₹999
+export const DEFAULT_SHIPPING_PAISE = 0; // Free shipping on all orders
+export const DEFAULT_FREE_SHIPPING_THRESHOLD_PAISE = 0; // ₹0 threshold
 export const DEFAULT_COD_FEE_PAISE = 4900; // ₹49
 
 export const updateCart = (state, shippingConfig = {}) => {

@@ -17,7 +17,9 @@ async function attachOptionalUser(req, res, next) {
   const token = req.cookies?.jwt;
   if (token) {
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ['HS256'],
+      });
       req.user = await User.findById(decoded.userId).select('-password');
     } catch {
       req.user = null;

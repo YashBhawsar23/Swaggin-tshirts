@@ -2,6 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import { protect, admin } from '../middleware/authMiddleware.js';
 import asyncHandler from '../middleware/asyncHandler.js';
+import { writeLimiter } from '../middleware/rateLimiters.js';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_SIZE_BYTES,
@@ -31,6 +32,7 @@ router.post(
   '/',
   protect,
   admin,
+  writeLimiter,
   (req, res, next) => {
     upload.single('image')(req, res, (err) => {
       if (err) {
@@ -64,6 +66,7 @@ router.post(
   '/multiple',
   protect,
   admin,
+  writeLimiter,
   (req, res, next) => {
     upload.array('images', 8)(req, res, (err) => {
       if (err) {
@@ -103,6 +106,7 @@ router.delete(
   '/',
   protect,
   admin,
+  writeLimiter,
   asyncHandler(async (req, res) => {
     const deleted = await deleteUploadedImage(req.body?.url);
     res.json({ deleted });

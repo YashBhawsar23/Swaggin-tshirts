@@ -1,3 +1,5 @@
+import { logSecurityEvent } from '../utils/logger.js';
+
 const notFound = (req, res, next) => {
   const error = new Error(`Not Found - ${req.originalUrl}`);
   res.status(404);
@@ -8,6 +10,11 @@ const errorHandler = (err, req, res, next) => {
   let statusCode =
     err.statusCode || (res.statusCode === 200 ? 500 : res.statusCode);
   let message = err.message;
+
+  if (err.name === 'CastError') {
+    statusCode = 400;
+    message = 'Invalid resource identifier';
+  }
 
   if (err.name === 'ValidationError' && statusCode === 500) {
     statusCode = 400;
@@ -26,6 +33,20 @@ const errorHandler = (err, req, res, next) => {
       message.includes('MRP cannot be less than selling price'))
   ) {
     statusCode = 400;
+  }
+
+  if (statusCode >= 500) {
+    logSecurityEvent('error', 'server.error', {
+      method: req.method,
+      path: req.originalUrl,
+      statusCode,
+      errorName: err.name,
+      errorMessage: err.message,
+      userId: req.user?._id?.toString() || null,
+    });
+    if (process.env.NODE_ENV === 'production') {
+      message = 'Internal server error';
+    }
   }
 
   res.status(statusCode).json({

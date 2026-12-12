@@ -1,8 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { updateCart } from '../utils/cartUtils';
+import { safeStorageGetJson } from '../utils/security';
 
-const stored = localStorage.getItem('swaggin_cart');
-const parsedStored = stored ? JSON.parse(stored) : null;
+const parsedStored = safeStorageGetJson('swaggin_cart', null);
 
 const initialState = parsedStored
   ? {

@@ -11,10 +11,14 @@ import {
 } from '../controllers/orderController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 import checkObjectId from '../middleware/checkObjectId.js';
+import { orderLimiter } from '../middleware/rateLimiters.js';
 
 const router = express.Router();
 
-router.route('/').post(protect, addOrderItems).get(protect, admin, getOrders);
+router
+  .route('/')
+  .post(protect, orderLimiter, addOrderItems)
+  .get(protect, admin, getOrders);
 router.route('/mine').get(protect, getMyOrders);
 router.route('/admin/metrics').get(protect, admin, getAdminMetrics);
 

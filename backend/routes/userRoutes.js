@@ -19,11 +19,15 @@ import {
 } from '../controllers/userController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 import checkObjectId from '../middleware/checkObjectId.js';
+import { authLimiter, registerLimiter } from '../middleware/rateLimiters.js';
 
 const router = express.Router();
 
-router.route('/').post(registerUser).get(protect, admin, getUsers);
-router.post('/auth', authUser);
+router
+  .route('/')
+  .post(registerLimiter, registerUser)
+  .get(protect, admin, getUsers);
+router.post('/auth', authLimiter, authUser);
 router.post('/logout', logoutUser);
 
 router
