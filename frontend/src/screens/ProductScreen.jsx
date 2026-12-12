@@ -290,17 +290,17 @@ const ProductScreen = () => {
       {/* Breadcrumb */}
       <nav
         aria-label='Breadcrumb'
-        className='mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] uppercase tracking-[0.14em] text-[#737373]'
+        className='mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] uppercase tracking-[0.14em] text-[#595959]'
       >
-        <Link to='/' className='hover:text-[#171717]'>
+        <Link to='/' className='py-1 hover:text-[#171717]'>
           Home
         </Link>
-        <span>/</span>
-        <Link to='/shop' className='hover:text-[#171717]'>
+        <span aria-hidden='true'>/</span>
+        <Link to='/shop' className='py-1 hover:text-[#171717]'>
           {product.category?.name || 'Shop'}
         </Link>
-        <span>/</span>
-        <span className='text-[#171717]'>{product.name}</span>
+        <span aria-hidden='true'>/</span>
+        <span className='py-1 text-[#171717]'>{product.name}</span>
       </nav>
 
       <div className='grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-14'>
@@ -315,7 +315,7 @@ const ProductScreen = () => {
         {/* Right: Product Info & Purchase Controls */}
         <div className='lg:col-span-6 lg:sticky lg:top-24 lg:self-start space-y-5'>
           <div className='border-b border-[#E5E5E5] pb-5 space-y-2'>
-            <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[#737373]'>
+            <p className='text-[11px] font-semibold uppercase tracking-[0.16em] text-[#595959]'>
               {product.category?.name} ·{' '}
               {product.attributes?.fit || 'Oversized Fit'}
             </p>
@@ -324,7 +324,7 @@ const ProductScreen = () => {
             </h1>
 
             {product.shortDescription && (
-              <p className='text-sm italic text-[#737373]'>
+              <p className='text-sm italic text-[#595959]'>
                 {product.shortDescription}
               </p>
             )}
@@ -342,7 +342,7 @@ const ProductScreen = () => {
               </span>
               {product.mrpPaise > effectivePricePaise && (
                 <>
-                  <span className='text-sm text-[#737373] line-through'>
+                  <span className='text-sm text-[#595959] line-through'>
                     {formatINR(product.mrpPaise)}
                   </span>
                   <span className='border border-[#E5E5E5] bg-[#F0EEE9] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#171717]'>
@@ -351,12 +351,12 @@ const ProductScreen = () => {
                 </>
               )}
             </div>
-            <p className='text-xs text-[#737373]'>
+            <p className='text-xs text-[#595959]'>
               Inclusive of all applicable taxes.
             </p>
           </div>
 
-          <p className='text-sm text-[#737373] leading-relaxed'>
+          <p className='text-sm text-[#595959] leading-relaxed'>
             {cleanDescription}
           </p>
 
@@ -408,7 +408,7 @@ const ProductScreen = () => {
               <button
                 type='button'
                 onClick={() => setSizeGuideOpen(true)}
-                className='inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.12em] text-[#171717] underline underline-offset-4 hover:opacity-75'
+                className='inline-flex min-h-[36px] items-center gap-1.5 py-1 text-xs font-medium uppercase tracking-[0.12em] text-[#171717] underline underline-offset-4 hover:opacity-75'
               >
                 <Ruler className='h-3.5 w-3.5' />
                 Size Guide
@@ -686,7 +686,7 @@ const ProductScreen = () => {
                   <button
                     type='submit'
                     disabled={loadingReview}
-                    className='bg-[#171717] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6] disabled:opacity-50'
+                    className='min-h-[44px] bg-[#171717] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6] disabled:opacity-50'
                   >
                     {loadingReview ? 'Submitting...' : 'Submit Review'}
                   </button>

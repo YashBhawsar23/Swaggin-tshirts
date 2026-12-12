@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import Meta from '../components/Meta';
 import ProductCard from '../components/ProductCard';
 import Message from '../components/Message';
@@ -45,19 +45,43 @@ const ShopScreen = () => {
         canonicalPath='/shop'
       />
 
+      <nav
+        aria-label='Breadcrumb'
+        className='mb-4 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[#595959]'
+      >
+        <Link to='/' className='hover:text-[#171717] py-1'>
+          Home
+        </Link>
+        <span aria-hidden='true'>/</span>
+        <span className='text-[#171717]'>
+          {keyword ? 'Search' : 'Shop'}
+        </span>
+      </nav>
+
       <div className='flex flex-col gap-5 border-b border-[#E5E5E5] pb-7 md:flex-row md:items-end md:justify-between'>
         <div>
-          <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
+          <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#595959]'>
             {keyword ? `Search results for "${keyword}"` : 'Drop 001 Collection'}
           </p>
           <h1 className='mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
             {keyword ? 'SEARCH RESULTS' : 'OVERSIZED T-SHIRTS'}
           </h1>
-          <p className='mt-1.5 text-sm text-[#737373]'>
-            {data?.total ?? products.length}{' '}
-            {(data?.total ?? products.length) === 1 ? 'piece' : 'pieces'}{' '}
-            available
-          </p>
+          <div className='mt-1.5 flex flex-wrap items-center gap-3'>
+            <p className='text-sm text-[#595959]'>
+              {data?.total ?? products.length}{' '}
+              {(data?.total ?? products.length) === 1 ? 'piece' : 'pieces'}{' '}
+              available
+            </p>
+            {keyword && (
+              <Link
+                to='/shop'
+                className='inline-flex items-center gap-1.5 border border-[#E5E5E5] bg-white px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-[#171717] hover:border-[#171717]'
+              >
+                Clear &ldquo;{keyword}&rdquo;
+                <X className='h-3 w-3' />
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className='flex flex-wrap items-center gap-3'>
@@ -99,19 +123,25 @@ const ShopScreen = () => {
             </div>
           )}
 
-          <label className='flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-[#737373]'>
-            <span>Sort</span>
+          <div className='flex items-center gap-2.5'>
+            <label
+              htmlFor='shop-sort'
+              className='text-xs uppercase tracking-[0.12em] text-[#595959]'
+            >
+              Sort
+            </label>
             <select
+              id='shop-sort'
               value={sort}
               onChange={(e) => handleSortChange(e.target.value)}
               aria-label='Sort products'
-              className='h-10 border border-[#E5E5E5] bg-white px-3 text-xs font-medium text-[#171717] focus:border-[#171717] focus:outline-none'
+              className='border border-[#E5E5E5] bg-white px-3.5 py-2.5 text-xs font-medium text-[#171717] leading-normal focus:border-[#171717] focus:outline-none cursor-pointer'
             >
               <option value='newest'>Newest</option>
               <option value='price_asc'>Price: Low to High</option>
               <option value='price_desc'>Price: High to Low</option>
             </select>
-          </label>
+          </div>
         </div>
       </div>
 
@@ -124,8 +154,10 @@ const ShopScreen = () => {
           </Message>
         ) : products.length === 0 ? (
           <div className='border border-[#E5E5E5] bg-white px-6 py-16 text-center space-y-4'>
-            <p className='text-base text-[#737373]'>
-              No products matched your query.
+            <p className='text-base text-[#595959]'>
+              {keyword
+                ? `No Drop 001 pieces matched "${keyword}".`
+                : 'No products matched your filter.'}
             </p>
             <Link
               to='/shop'

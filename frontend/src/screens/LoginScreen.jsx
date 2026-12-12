@@ -79,7 +79,7 @@ const LoginScreen = () => {
         <div>
           <label
             htmlFor='login-email'
-            className='block text-xs font-medium uppercase tracking-wider text-[#737373]'
+            className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
           >
             Email Address
           </label>
@@ -87,6 +87,7 @@ const LoginScreen = () => {
             id='login-email'
             type='email'
             required
+            autoComplete='email'
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder='you@example.com'
@@ -97,7 +98,7 @@ const LoginScreen = () => {
         <div>
           <label
             htmlFor='login-password'
-            className='block text-xs font-medium uppercase tracking-wider text-[#737373]'
+            className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
           >
             Password
           </label>
@@ -106,6 +107,7 @@ const LoginScreen = () => {
               id='login-password'
               type={showPassword ? 'text' : 'password'}
               required
+              autoComplete='current-password'
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder='Enter password'

@@ -80,19 +80,19 @@ const HomeScreen = () => {
       <section className='mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-24'>
         <div className='flex flex-col gap-4 border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-end sm:justify-between'>
           <div>
-            <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
+            <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#595959]'>
               OVERSIZED T-SHIRTS
             </p>
             <h2 className='mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
               THE FIRST DROP.
             </h2>
-            <p className='mt-1.5 text-sm sm:text-base text-[#737373]'>
+            <p className='mt-1.5 text-sm sm:text-base text-[#595959]'>
               Oversized silhouettes. Everyday comfort. Unmistakable style.
             </p>
           </div>
           <Link
             to='/shop'
-            className='inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#171717] hover:underline underline-offset-4'
+            className='inline-flex min-h-[40px] items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#171717] hover:underline underline-offset-4'
           >
             View All ({products.length || 5})
             <ArrowRight className='h-3.5 w-3.5' />
@@ -232,7 +232,7 @@ const HomeScreen = () => {
                         {b.title}
                       </h3>
                     </div>
-                    <p className='text-xs text-[#737373] leading-relaxed'>
+                    <p className='text-xs text-[#595959] leading-relaxed'>
                       {b.description}
                     </p>
                   </div>
@@ -246,13 +246,13 @@ const HomeScreen = () => {
       {/* Section 9: Newsletter Subscription */}
       <section className='border-b border-[#E5E5E5] bg-[#F0EEE9] text-[#171717]'>
         <div className='mx-auto max-w-2xl px-4 py-14 text-center sm:px-6 sm:py-20'>
-          <p className='text-[11px] font-semibold uppercase tracking-[0.22em] text-[#737373]'>
+          <p className='text-[11px] font-semibold uppercase tracking-[0.22em] text-[#595959]'>
             Early Access
           </p>
           <h2 className='mt-3 font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
             DON&apos;T MISS THE NEXT DROP.
           </h2>
-          <p className='mt-3 text-sm text-[#737373]'>
+          <p className='mt-3 text-sm text-[#595959]'>
             Be the first to know about upcoming drops, new designs, and updates
             from SWAGGIN.
           </p>
@@ -266,7 +266,7 @@ const HomeScreen = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder='Enter your email address'
                 aria-label='Email address for drop updates'
-                className='h-12 w-full border border-[#D4D4D4] bg-white px-4 text-sm text-[#171717] placeholder:text-[#737373] focus:border-[#171717] focus:outline-none'
+                className='h-12 w-full border border-[#D4D4D4] bg-white px-4 text-sm text-[#171717] placeholder:text-[#595959] focus:border-[#171717] focus:outline-none'
               />
               <button
                 type='submit'
@@ -277,7 +277,7 @@ const HomeScreen = () => {
               </button>
             </div>
 
-            <label className='inline-flex items-center gap-2.5 text-xs text-[#737373] cursor-pointer'>
+            <label className='inline-flex items-center gap-2.5 text-xs text-[#595959] cursor-pointer'>
               <input
                 type='checkbox'
                 checked={consent}

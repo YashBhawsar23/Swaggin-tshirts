@@ -106,7 +106,7 @@ const ProductImageGallery = ({ images = [], productName = '' }) => {
             type='button'
             onClick={() => setLightboxOpen(true)}
             aria-label='Enlarge product photograph'
-            className='absolute right-3 top-3 flex h-9 w-9 items-center justify-center border border-[#E5E5E5] bg-white/90 text-[#171717]'
+            className='absolute right-2.5 top-2.5 flex h-11 w-11 items-center justify-center border border-[#E5E5E5] bg-white/90 text-[#171717]'
           >
             <Maximize2 className='h-4 w-4' />
           </button>
@@ -115,15 +115,22 @@ const ProductImageGallery = ({ images = [], productName = '' }) => {
         {safeImages.length > 1 && (
           <div className='mt-3 space-y-2.5'>
             <div className='flex items-center justify-between px-0.5'>
-              <span className='text-[11px] uppercase tracking-[0.14em] text-[#737373]'>
+              <span className='text-[11px] uppercase tracking-[0.14em] text-[#595959]'>
                 {activeCaption}
               </span>
-              <span className='text-[11px] font-medium tabular-nums text-[#737373]'>
+              <span className='text-[11px] font-medium tabular-nums text-[#595959]'>
                 {clampedIndex + 1} / {safeImages.length}
               </span>
             </div>
 
-            <div className='flex gap-2 overflow-x-auto pb-1' role='tablist'>
+            <div
+              className={
+                safeImages.length <= 6
+                  ? 'grid grid-cols-6 gap-1.5 sm:gap-2'
+                  : 'flex gap-2 overflow-x-auto pb-1'
+              }
+              role='tablist'
+            >
               {safeImages.map((img, idx) => (
                 <button
                   key={img.id || idx}
@@ -132,7 +139,9 @@ const ProductImageGallery = ({ images = [], productName = '' }) => {
                   aria-selected={idx === clampedIndex}
                   aria-label={`View photograph ${idx + 1}`}
                   onClick={() => handleSelect(idx)}
-                  className={`relative aspect-[2/3] w-12 shrink-0 overflow-hidden border bg-[#ECE9E2] transition-all ${
+                  className={`relative aspect-[2/3] overflow-hidden border bg-[#ECE9E2] transition-all ${
+                    safeImages.length <= 6 ? 'w-full' : 'w-12 shrink-0'
+                  } ${
                     idx === clampedIndex
                       ? 'border-[#171717] ring-1 ring-[#171717] opacity-100'
                       : 'border-[#E5E5E5] opacity-65'

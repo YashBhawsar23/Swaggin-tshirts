@@ -73,13 +73,13 @@ const RegisterScreen = () => {
   return (
     <FormContainer>
       <Meta title='Create Account | SWAGGIN' canonicalPath='/register' />
-      <p className='text-[11px] font-semibold uppercase tracking-[0.2em] text-[#737373]'>
+      <p className='text-[11px] font-semibold uppercase tracking-[0.2em] text-[#595959]'>
         Join Swaggin
       </p>
       <h1 className='mt-2 font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#171717]'>
         Create Account
       </h1>
-      <p className='mt-1.5 text-xs text-[#737373]'>
+      <p className='mt-1.5 text-xs text-[#595959]'>
         Save your Indian delivery addresses and track Drop 001 orders.
       </p>
 
@@ -87,7 +87,7 @@ const RegisterScreen = () => {
         <div>
           <label
             htmlFor='reg-name'
-            className='block text-xs font-medium uppercase tracking-wider text-[#737373]'
+            className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
           >
             Full Name
           </label>
@@ -95,6 +95,7 @@ const RegisterScreen = () => {
             id='reg-name'
             type='text'
             required
+            autoComplete='name'
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder='Aarav Sharma'
@@ -105,7 +106,7 @@ const RegisterScreen = () => {
         <div>
           <label
             htmlFor='reg-email'
-            className='block text-xs font-medium uppercase tracking-wider text-[#737373]'
+            className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
           >
             Email Address
           </label>
@@ -113,6 +114,7 @@ const RegisterScreen = () => {
             id='reg-email'
             type='email'
             required
+            autoComplete='email'
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder='you@example.com'
@@ -123,13 +125,14 @@ const RegisterScreen = () => {
         <div>
           <label
             htmlFor='reg-phone'
-            className='block text-xs font-medium uppercase tracking-wider text-[#737373]'
+            className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
           >
             Mobile Number (Optional, 10 digits)
           </label>
           <input
             id='reg-phone'
             type='tel'
+            autoComplete='tel'
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder='9876543210'
@@ -141,7 +144,7 @@ const RegisterScreen = () => {
         <div>
           <label
             htmlFor='reg-password'
-            className='block text-xs font-medium uppercase tracking-wider text-[#737373]'
+            className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
           >
             Password
           </label>
@@ -150,17 +153,18 @@ const RegisterScreen = () => {
               id='reg-password'
               type={showPassword ? 'text' : 'password'}
               required
-              minLength={6}
+              autoComplete='new-password'
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder='Minimum 6 characters'
+              placeholder='8+ chars (letter & number)'
               className='h-11 w-full border border-[#E5E5E5] bg-[#FAF9F6] pl-3.5 pr-11 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
             />
             <button
               type='button'
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className='absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-[#737373] hover:text-[#171717]'
+              className='absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-[#595959] hover:text-[#171717]'
             >
               {showPassword ? (
                 <EyeOff className='h-4 w-4' />
@@ -174,7 +178,7 @@ const RegisterScreen = () => {
         <div>
           <label
             htmlFor='reg-confirm'
-            className='block text-xs font-medium uppercase tracking-wider text-[#737373]'
+            className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
           >
             Confirm Password
           </label>
@@ -182,6 +186,7 @@ const RegisterScreen = () => {
             id='reg-confirm'
             type={showPassword ? 'text' : 'password'}
             required
+            autoComplete='new-password'
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder='Re-enter password'

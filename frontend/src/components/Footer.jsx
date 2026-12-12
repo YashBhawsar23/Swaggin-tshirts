@@ -88,9 +88,8 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className='mt-7 pt-4 md:mt-12 md:pt-6 flex flex-col gap-1.5 md:gap-3 border-t border-white/15 text-[11px] sm:text-xs text-[#FAF9F6]/60 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='mt-7 pt-4 md:mt-12 md:pt-6 border-t border-white/15 text-[11px] sm:text-xs text-[#FAF9F6]/60'>
           <p>&copy; {currentYear} Swaggin. All rights reserved.</p>
-          <p>All prices displayed in Indian Rupees (INR).</p>
         </div>
       </div>
     </footer>

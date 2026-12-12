@@ -94,7 +94,15 @@ const PlaceOrderScreen = () => {
               Order Items ({cart.cartItems.length})
             </h2>
             {cart.cartItems.length === 0 ? (
-              <Message>Your shopping bag is empty.</Message>
+              <div className='space-y-3'>
+                <Message>Your shopping bag is empty.</Message>
+                <Link
+                  to='/shop'
+                  className='inline-flex min-h-[44px] items-center justify-center bg-[#171717] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] hover:bg-[#2a2a2a]'
+                >
+                  Explore Drop 001
+                </Link>
+              </div>
             ) : (
               <div className='divide-y divide-[#E5E5E5]'>
                 {cart.cartItems.map((item) => (

@@ -103,7 +103,7 @@ const CartScreen = () => {
             <h2 className='font-display text-xl font-semibold uppercase tracking-tight text-[#171717]'>
               Your bag is empty
             </h2>
-            <p className='text-sm text-[#737373]'>
+            <p className='text-sm text-[#595959]'>
               Explore Drop 001 oversized tees to add pieces to your bag.
             </p>
           </div>
@@ -157,14 +157,14 @@ const CartScreen = () => {
                         >
                           {item.name}
                         </Link>
-                        <p className='mt-1 text-xs uppercase tracking-[0.12em] text-[#737373]'>
+                        <p className='mt-1 text-xs uppercase tracking-[0.12em] text-[#595959]'>
                           Size:{' '}
                           <strong className='text-[#171717]'>
                             {item.size}
                           </strong>
                           {item.colorName && ` · ${item.colorName}`}
                         </p>
-                        <p className='mt-1 text-xs text-[#737373]'>
+                        <p className='mt-1 text-xs text-[#595959]'>
                           Unit: {formatINR(item.unitPricePaise)}
                         </p>
                       </div>
@@ -189,11 +189,11 @@ const CartScreen = () => {
                             )
                           }
                           aria-label={`Decrease quantity of ${item.name}`}
-                          className='flex h-8 w-8 items-center justify-center text-[#171717] hover:bg-[#F0EEE9] disabled:opacity-40'
+                          className='flex h-10 w-10 items-center justify-center text-[#171717] hover:bg-[#F0EEE9] disabled:opacity-40'
                         >
-                          <Minus className='h-3 w-3' />
+                          <Minus className='h-3.5 w-3.5' />
                         </button>
-                        <span className='min-w-[28px] text-center text-xs font-semibold text-[#171717]'>
+                        <span className='min-w-[32px] text-center text-xs font-semibold text-[#171717]'>
                           {item.qty}
                         </span>
                         <button
@@ -209,19 +209,19 @@ const CartScreen = () => {
                             )
                           }
                           aria-label={`Increase quantity of ${item.name}`}
-                          className='flex h-8 w-8 items-center justify-center text-[#171717] hover:bg-[#F0EEE9] disabled:opacity-40'
+                          className='flex h-10 w-10 items-center justify-center text-[#171717] hover:bg-[#F0EEE9] disabled:opacity-40'
                         >
-                          <Plus className='h-3 w-3' />
+                          <Plus className='h-3.5 w-3.5' />
                         </button>
                       </div>
 
-                      <div className='flex items-center gap-4'>
+                      <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
                         <button
                           type='button'
                           onClick={() => handleMoveToWishlist(item)}
-                          className='inline-flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#171717]'
+                          className='inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap px-1.5 text-xs text-[#595959] hover:text-[#171717]'
                         >
-                          <Heart className='h-3.5 w-3.5' />
+                          <Heart className='h-3.5 w-3.5 shrink-0' />
                           Save for Later
                         </button>
                         <button
@@ -235,9 +235,9 @@ const CartScreen = () => {
                             )
                           }
                           aria-label={`Remove ${item.name} (${item.size}) from bag`}
-                          className='inline-flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#DC2626]'
+                          className='inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap px-1.5 text-xs text-[#595959] hover:text-[#B91C1C]'
                         >
-                          <Trash2 className='h-3.5 w-3.5' />
+                          <Trash2 className='h-3.5 w-3.5 shrink-0' />
                           Remove
                         </button>
                       </div>
@@ -264,7 +264,7 @@ const CartScreen = () => {
                       more for complimentary shipping.
                     </>
                   ) : (
-                    'Your order qualifies for complimentary standard shipping.'
+                    'Free standard Pan-India shipping applies to your order.'
                   )}
                 </p>
                 <div className='h-1 w-full bg-[#E5E5E5]'>
@@ -298,7 +298,7 @@ const CartScreen = () => {
                 </div>
               </dl>
 
-              <p className='text-[11px] text-[#737373]'>
+              <p className='text-[11px] text-[#595959]'>
                 Inclusive of all taxes. Final totals are verified by the server
                 at checkout.
               </p>
@@ -306,11 +306,18 @@ const CartScreen = () => {
               <button
                 type='button'
                 onClick={checkoutHandler}
-                className='flex w-full items-center justify-center gap-2 bg-[#171717] py-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF9F6] transition-colors hover:bg-[#2a2a2a]'
+                className='flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#171717] py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF9F6] transition-colors hover:bg-[#2a2a2a]'
               >
                 Proceed to Checkout
                 <ArrowRight className='h-4 w-4' />
               </button>
+
+              <Link
+                to='/shop'
+                className='flex min-h-[40px] w-full items-center justify-center text-xs font-medium uppercase tracking-[0.14em] text-[#595959] hover:text-[#171717] underline underline-offset-4'
+              >
+                Continue Shopping
+              </Link>
             </div>
           </div>
         </div>

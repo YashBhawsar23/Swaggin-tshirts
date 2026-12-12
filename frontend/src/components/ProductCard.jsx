@@ -128,7 +128,7 @@ const ProductCard = ({ product }) => {
               : `Add ${product.name} to wishlist`
           }
           aria-pressed={isWishlisted}
-          className='absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-white/90 text-[#171717] transition-colors hover:bg-[#171717] hover:text-white'
+          className='absolute right-2 top-2 flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-white/95 text-[#171717] transition-colors hover:bg-[#171717] hover:text-white'
         >
           <Heart
             className={`h-3.5 w-3.5 ${isWishlisted ? 'fill-[#171717]' : ''}`}
@@ -162,7 +162,7 @@ const ProductCard = ({ product }) => {
 
       <div className='mt-3 flex flex-1 flex-col justify-between gap-2'>
         <div>
-          <p className='text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#737373]'>
+          <p className='text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#595959]'>
             {product.attributes?.fit || 'Oversized Fit'}
           </p>
 

@@ -24,7 +24,7 @@ export function SizeChartTable({ sizeChart = DEFAULT_SIZE_CHART }) {
   return (
     <div className='space-y-4'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
-        <p className='text-xs text-[#737373]'>
+        <p className='text-xs text-[#595959]'>
           Garment measurements in {unit === 'in' ? 'inches' : 'centimetres'} (oversized drop-shoulder cut).
         </p>
         <div
@@ -35,10 +35,10 @@ export function SizeChartTable({ sizeChart = DEFAULT_SIZE_CHART }) {
           <button
             type='button'
             onClick={() => setUnit('in')}
-            className={`px-3 py-1 text-xs font-medium uppercase ${
+            className={`min-h-[36px] px-3 py-1.5 text-xs font-medium uppercase ${
               unit === 'in'
                 ? 'bg-[#171717] text-[#FAF9F6]'
-                : 'text-[#737373] hover:text-[#171717]'
+                : 'text-[#595959] hover:text-[#171717]'
             }`}
           >
             Inches
@@ -46,10 +46,10 @@ export function SizeChartTable({ sizeChart = DEFAULT_SIZE_CHART }) {
           <button
             type='button'
             onClick={() => setUnit('cm')}
-            className={`px-3 py-1 text-xs font-medium uppercase ${
+            className={`min-h-[36px] px-3 py-1.5 text-xs font-medium uppercase ${
               unit === 'cm'
                 ? 'bg-[#171717] text-[#FAF9F6]'
-                : 'text-[#737373] hover:text-[#171717]'
+                : 'text-[#595959] hover:text-[#171717]'
             }`}
           >
             CM
@@ -57,9 +57,9 @@ export function SizeChartTable({ sizeChart = DEFAULT_SIZE_CHART }) {
         </div>
       </div>
 
-      <div className='border border-[#E5E5E5]'>
+      <div className='border border-[#E5E5E5] overflow-x-auto'>
         <table className='w-full text-left text-xs sm:text-sm'>
-          <thead className='bg-[#F0EEE9] text-[10px] sm:text-xs uppercase tracking-[0.1em] text-[#737373]'>
+          <thead className='bg-[#F0EEE9] text-[10px] sm:text-xs uppercase tracking-[0.1em] text-[#595959]'>
             <tr>
               <th className='px-2.5 sm:px-4 py-2.5 sm:py-3 font-medium'>Size</th>
               <th className='px-2 sm:px-4 py-2.5 sm:py-3 font-medium'>Chest</th>
@@ -115,10 +115,10 @@ const SizeGuideModal = ({ isOpen, onClose, productName, sizeChart }) => {
       aria-labelledby='size-guide-title'
     >
       <div className='fixed inset-0 bg-black/50' onClick={onClose} />
-      <div className='relative z-10 w-full max-w-2xl border border-[#E5E5E5] bg-[#FAF9F6] p-5 sm:p-6 shadow-xl'>
+      <div className='relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-[#E5E5E5] bg-[#FAF9F6] p-5 sm:p-6 shadow-xl'>
         <div className='flex items-start justify-between border-b border-[#E5E5E5] pb-4 mb-5'>
           <div>
-            <p className='text-[11px] uppercase tracking-[0.16em] text-[#737373]'>
+            <p className='text-[11px] uppercase tracking-[0.16em] text-[#595959]'>
               Size Guide
             </p>
             <h2
@@ -132,7 +132,7 @@ const SizeGuideModal = ({ isOpen, onClose, productName, sizeChart }) => {
             type='button'
             onClick={onClose}
             aria-label='Close size guide'
-            className='p-1.5 text-[#737373] hover:text-[#171717]'
+            className='flex h-11 w-11 items-center justify-center -mr-2 -mt-2 text-[#595959] hover:text-[#171717]'
           >
             <X className='h-5 w-5' />
           </button>

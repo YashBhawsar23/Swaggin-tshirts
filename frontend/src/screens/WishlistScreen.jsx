@@ -60,14 +60,14 @@ const WishlistCard = ({ product, onRemove, onMoveToBag }) => {
             type='button'
             onClick={() => onRemove(product._id)}
             aria-label={`Remove ${product.name} from wishlist`}
-            className='absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-white/90 text-[#171717] transition-colors hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626]'
+            className='absolute right-2 top-2 flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-white/95 text-[#171717] transition-colors hover:bg-[#B91C1C] hover:text-white hover:border-[#B91C1C]'
           >
-            <Trash2 className='h-3.5 w-3.5' />
+            <Trash2 className='h-4 w-4' />
           </button>
         </div>
 
         <div className='mt-3 space-y-1'>
-          <p className='text-[10px] uppercase tracking-[0.14em] text-[#737373]'>
+          <p className='text-[10px] uppercase tracking-[0.14em] text-[#595959]'>
             {product.attributes?.fit || 'Oversized Fit'}
           </p>
           <Link
@@ -93,7 +93,7 @@ const WishlistCard = ({ product, onRemove, onMoveToBag }) => {
                   onClick={() => setSelectedVariantId(v._id)}
                   aria-checked={selectedVariantId === v._id}
                   role='radio'
-                  className={`border px-2.5 py-1 text-[11px] font-semibold uppercase transition-colors ${
+                  className={`min-h-[36px] min-w-[36px] border px-3 py-1.5 text-[11px] font-semibold uppercase transition-colors ${
                     selectedVariantId === v._id
                       ? 'border-[#171717] bg-[#171717] text-[#FAF9F6]'
                       : 'border-[#E5E5E5] bg-white text-[#171717] hover:border-[#171717]'
@@ -107,14 +107,14 @@ const WishlistCard = ({ product, onRemove, onMoveToBag }) => {
             <button
               type='button'
               onClick={() => onMoveToBag(product, selectedVariant)}
-              className='flex h-10 w-full items-center justify-center gap-2 bg-[#171717] text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] transition-colors hover:bg-[#2a2a2a]'
+              className='flex h-11 w-full items-center justify-center gap-2 bg-[#171717] text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] transition-colors hover:bg-[#2a2a2a]'
             >
               <ShoppingBag className='h-3.5 w-3.5' />
               Move to Bag
             </button>
           </>
         ) : (
-          <p className='text-xs font-semibold uppercase tracking-wider text-[#DC2626]'>
+          <p className='text-xs font-semibold uppercase tracking-wider text-[#B91C1C]'>
             Currently Sold Out
           </p>
         )}
@@ -191,7 +191,7 @@ const WishlistScreen = () => {
       <Meta title='Wishlist | SWAGGIN' canonicalPath='/wishlist' />
 
       <div className='border-b border-[#E5E5E5] pb-6'>
-        <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
+        <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#595959]'>
           Saved Pieces
         </p>
         <h1 className='mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
@@ -210,7 +210,7 @@ const WishlistScreen = () => {
             <h2 className='font-display text-xl font-semibold uppercase tracking-tight text-[#171717]'>
               No saved items yet
             </h2>
-            <p className='text-sm text-[#737373]'>
+            <p className='text-sm text-[#595959]'>
               Tap the heart icon on any oversized tee to save it here.
             </p>
           </div>

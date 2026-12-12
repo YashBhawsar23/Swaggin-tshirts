@@ -161,55 +161,75 @@ const ProfileScreen = () => {
                 />
               </div>
               <div>
-                <label className='block text-xs font-medium uppercase tracking-wider text-[#737373]'>
+                <label
+                  htmlFor='profile-email'
+                  className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
+                >
                   Email
                 </label>
                 <input
+                  id='profile-email'
                   type='email'
                   required
+                  autoComplete='email'
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className='mt-1 h-10 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
+                  className='mt-1 h-11 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
                 />
               </div>
               <div>
-                <label className='block text-xs font-medium uppercase tracking-wider text-[#737373]'>
+                <label
+                  htmlFor='profile-phone'
+                  className='block text-xs font-medium uppercase tracking-wider text-[#595959]'
+                >
                   Mobile Number
                 </label>
                 <input
+                  id='profile-phone'
                   type='tel'
+                  autoComplete='tel'
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   pattern='[6-9][0-9]{9}'
                   placeholder='10-digit mobile'
-                  className='mt-1 h-10 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
+                  className='mt-1 h-11 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
                 />
               </div>
 
               <div className='border-t border-[#E5E5E5] pt-4 space-y-3'>
-                <p className='text-xs font-semibold uppercase tracking-wider text-[#737373]'>
+                <p className='text-xs font-semibold uppercase tracking-wider text-[#595959]'>
                   Change Password (Optional)
                 </p>
                 <input
+                  id='profile-current-password'
+                  aria-label='Current password'
                   type='password'
+                  autoComplete='current-password'
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder='Current password'
-                  className='h-10 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
+                  className='h-11 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
                 />
                 <input
+                  id='profile-new-password'
+                  aria-label='New password'
                   type='password'
+                  autoComplete='new-password'
+                  minLength={8}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder='New password (min 6 chars)'
-                  className='h-10 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
+                  placeholder='New password (min 8 chars, letter + number)'
+                  className='h-11 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
                 />
                 <input
+                  id='profile-confirm-password'
+                  aria-label='Confirm new password'
                   type='password'
+                  autoComplete='new-password'
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder='Confirm new password'
-                  className='h-10 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
+                  className='h-11 w-full border border-[#E5E5E5] bg-[#FAF9F6] px-3 text-sm focus:border-[#171717] focus:bg-white focus:outline-none'
                 />
               </div>
 

@@ -111,7 +111,7 @@ const Header = () => {
       <header className='sticky top-0 z-40 border-b border-[#E5E5E5] bg-[#FAF9F6]/95 backdrop-blur-sm'>
         {storeConfig?.announcement?.enabled &&
           storeConfig?.announcement?.text && (
-            <div className='bg-[#171717] px-3 py-2 text-center text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.18em] text-[#FAF9F6] truncate'>
+            <div className='bg-[#171717] px-3 py-2 text-center text-[9.5px] sm:text-[11px] font-medium uppercase tracking-[0.08em] sm:tracking-[0.18em] leading-snug text-[#FAF9F6]'>
               <span>{storeConfig.announcement.text}</span>
             </div>
           )}
@@ -122,7 +122,7 @@ const Header = () => {
             <button
               type='button'
               onClick={() => setMobileMenuOpen(true)}
-              className='inline-flex items-center justify-center p-2 -ml-2 text-[#171717] md:hidden'
+              className='inline-flex h-11 w-11 items-center justify-center -ml-2.5 text-[#171717] md:hidden'
               aria-label='Open navigation menu'
               aria-expanded={mobileMenuOpen}
             >
@@ -163,16 +163,16 @@ const Header = () => {
               alt='SWAGGIN'
               width={640}
               height={153}
-              className='h-6 sm:h-7 w-auto object-contain'
+              className='h-[18px] min-[360px]:h-6 sm:h-7 w-auto object-contain'
             />
           </Link>
 
           {/* Right: Unified Actions */}
-          <div className='flex items-center gap-2 sm:gap-3.5 justify-self-end'>
+          <div className='flex items-center gap-0.5 sm:gap-2 justify-self-end'>
             <button
               type='button'
               onClick={() => setSearchOpen((prev) => !prev)}
-              className='hidden sm:inline-flex items-center justify-center p-1.5 text-[#171717] hover:text-[#737373]'
+              className='hidden sm:inline-flex h-10 w-10 items-center justify-center text-[#171717] hover:text-[#595959] transition-colors'
               aria-label='Toggle search'
               aria-expanded={searchOpen}
             >
@@ -181,12 +181,12 @@ const Header = () => {
 
             <Link
               to='/wishlist'
-              className='relative inline-flex items-center justify-center p-1.5 text-[#171717] hover:text-[#737373]'
+              className='inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 px-1.5 text-[#171717] hover:text-[#595959] transition-colors'
               aria-label={`Wishlist (${wishlistCount} items)`}
             >
-              <Heart className='h-4 w-4' />
+              <Heart className='h-4 w-4 shrink-0' />
               {wishlistCount > 0 && (
-                <span className='absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center bg-[#171717] px-1 text-[10px] font-semibold text-[#FAF9F6]'>
+                <span className='flex h-4 min-w-[16px] items-center justify-center bg-[#171717] px-1 text-[10px] font-semibold leading-none text-[#FAF9F6]'>
                   {wishlistCount}
                 </span>
               )}
@@ -197,7 +197,7 @@ const Header = () => {
                 <button
                   type='button'
                   onClick={() => setAccountMenuOpen((prev) => !prev)}
-                  className='inline-flex items-center gap-1.5 py-1.5 text-xs uppercase tracking-[0.12em] text-[#171717] hover:text-[#737373]'
+                  className='inline-flex min-h-[40px] items-center gap-1.5 px-2 text-xs uppercase tracking-[0.12em] text-[#171717] hover:text-[#595959] transition-colors'
                   aria-expanded={accountMenuOpen}
                   aria-haspopup='menu'
                 >
@@ -272,11 +272,11 @@ const Header = () => {
 
             <Link
               to='/cart'
-              className='relative inline-flex items-center gap-1.5 p-1.5 text-[#171717] hover:text-[#737373]'
+              className='inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 px-1.5 text-[#171717] hover:text-[#595959] transition-colors'
               aria-label={`Shopping bag (${bagCount} items)`}
             >
-              <ShoppingBag className='h-4 w-4' />
-              <span className='flex h-4 min-w-[16px] items-center justify-center bg-[#171717] px-1 text-[10px] font-semibold text-[#FAF9F6]'>
+              <ShoppingBag className='h-4 w-4 shrink-0' />
+              <span className='flex h-4 min-w-[16px] items-center justify-center bg-[#171717] px-1 text-[10px] font-semibold leading-none text-[#FAF9F6]'>
                 {bagCount}
               </span>
             </Link>

@@ -1,8 +1,8 @@
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 
 const styles = {
-  danger: 'border-[#DC2626]/30 bg-[#DC2626]/5 text-[#DC2626]',
-  error: 'border-[#DC2626]/30 bg-[#DC2626]/5 text-[#DC2626]',
+  danger: 'border-[#B91C1C]/30 bg-[#DC2626]/5 text-[#B91C1C]',
+  error: 'border-[#B91C1C]/30 bg-[#DC2626]/5 text-[#B91C1C]',
   success: 'border-[#15803D]/30 bg-[#15803D]/5 text-[#15803D]',
   info: 'border-[#E5E5E5] bg-[#F0EEE9] text-[#171717]',
   warning: 'border-[#171717]/30 bg-[#F0EEE9] text-[#171717]',

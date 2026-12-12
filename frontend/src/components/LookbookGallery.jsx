@@ -27,7 +27,7 @@ const LookbookFigure = ({
           type='button'
           onClick={() => onOpen(idx)}
           aria-label={`View ${item.caption || item.placeholderLabel} in full screen`}
-          className='absolute right-3 top-3 flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-white/90 text-[#171717] opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100'
+          className='absolute right-2.5 top-2.5 flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-white/90 text-[#171717] opacity-85 transition-opacity md:opacity-0 md:group-hover:opacity-100 focus:opacity-100'
         >
           <Maximize2 className='h-3.5 w-3.5' />
         </button>
@@ -59,14 +59,14 @@ const LookbookGallery = ({ items = [] }) => {
     <section className='mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-24'>
       <div className='flex flex-col gap-3 border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-end sm:justify-between'>
         <div>
-          <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
+          <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#595959]'>
             LOOKBOOK // DROP 001
           </p>
           <h2 className='mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#171717]'>
             STREETWEAR EDITORIAL.
           </h2>
         </div>
-        <p className='max-w-md text-sm text-[#737373]'>
+        <p className='max-w-md text-sm text-[#595959]'>
           Full-body silhouettes, street culture, everyday movement, and the
           details that define DROP 001.
         </p>

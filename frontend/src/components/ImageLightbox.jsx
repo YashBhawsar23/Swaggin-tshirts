@@ -70,7 +70,7 @@ const ImageLightbox = ({
               type='button'
               onClick={() => setZoomed((z) => !z)}
               aria-label={zoomed ? 'Zoom out' : 'Zoom in'}
-              className='inline-flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider hover:border-white'
+              className='inline-flex min-h-[44px] items-center gap-1.5 border border-white/20 px-3.5 py-2 text-xs uppercase tracking-wider hover:border-white'
             >
               {zoomed ? (
                 <>
@@ -89,7 +89,7 @@ const ImageLightbox = ({
             type='button'
             onClick={onClose}
             aria-label='Close image viewer'
-            className='p-2 text-[#FAF9F6] hover:text-[#C6F432]'
+            className='flex h-11 w-11 items-center justify-center text-[#FAF9F6] hover:text-[#C6F432]'
           >
             <X className='h-5 w-5' />
           </button>

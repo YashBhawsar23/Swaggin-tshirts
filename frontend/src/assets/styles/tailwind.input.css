@@ -4,12 +4,12 @@
   --color-bg-main: #FAF9F6;
   --color-bg-secondary: #F0EEE9;
   --color-text-primary: #171717;
-  --color-text-secondary: #737373;
+  --color-text-secondary: #595959;
   --color-accent: #C6F432;
   --color-surface: #FFFFFF;
   --color-border: #E5E5E5;
   --color-success: #15803D;
-  --color-error: #DC2626;
+  --color-error: #B91C1C;
   --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 }
@@ -18,12 +18,12 @@
   --swaggin-bg-main: #FAF9F6;
   --swaggin-bg-secondary: #F0EEE9;
   --swaggin-text-primary: #171717;
-  --swaggin-text-secondary: #737373;
+  --swaggin-text-secondary: #595959;
   --swaggin-accent: #C6F432;
   --swaggin-surface: #FFFFFF;
   --swaggin-border: #E5E5E5;
   --swaggin-success: #15803D;
-  --swaggin-error: #DC2626;
+  --swaggin-error: #B91C1C;
 }
 
 @layer base {

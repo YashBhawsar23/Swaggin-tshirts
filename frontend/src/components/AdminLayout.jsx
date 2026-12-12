@@ -22,14 +22,14 @@ const AdminLayout = ({ title, subtitle, actions, children }) => {
     <div className='mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8'>
       <div className='flex flex-col gap-4 border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-end sm:justify-between'>
         <div>
-          <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]'>
+          <p className='text-xs font-semibold uppercase tracking-[0.2em] text-[#595959]'>
             Swaggin Admin
           </p>
           <h1 className='mt-1 font-display text-3xl font-bold uppercase tracking-tight text-[#171717]'>
             {title}
           </h1>
           {subtitle && (
-            <p className='mt-1 text-sm text-[#737373]'>{subtitle}</p>
+            <p className='mt-1 text-sm text-[#595959]'>{subtitle}</p>
           )}
         </div>
         {actions && <div className='flex flex-wrap gap-2'>{actions}</div>}
@@ -47,7 +47,7 @@ const AdminLayout = ({ title, subtitle, actions, children }) => {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `inline-flex items-center gap-2 whitespace-nowrap border px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+                `inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap border px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
                   isActive
                     ? 'border-[#171717] bg-[#171717] text-[#FAF9F6]'
                     : 'border-[#E5E5E5] bg-white text-[#171717] hover:border-[#171717]'
