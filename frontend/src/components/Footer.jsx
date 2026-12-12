@@ -5,30 +5,37 @@ const Footer = () => {
 
   return (
     <footer className='bg-[#181818] text-[#FAF9F6]'>
-      <div className='mx-auto max-w-[1400px] px-4 py-14 sm:px-6 lg:px-10'>
-        <div className='grid grid-cols-1 gap-10 md:grid-cols-4'>
-          <div className='md:col-span-2 space-y-3'>
+      <div className='mx-auto max-w-[1400px] px-4 py-8 sm:px-6 md:py-14 lg:px-10'>
+        <div className='grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4 md:gap-10'>
+          <div className='col-span-2 space-y-2 md:space-y-3'>
             <Link
               to='/'
-              className='inline-block font-display text-xl font-bold uppercase tracking-[0.22em] text-[#FAF9F6]'
+              aria-label='SWAGGIN Home'
+              className='inline-flex items-center transition-opacity hover:opacity-85'
             >
-              SWAGGIN
+              <img
+                src='/images/brand/wordmark-light.webp'
+                alt='SWAGGIN'
+                width={640}
+                height={153}
+                className='h-5 sm:h-6 w-auto object-contain'
+              />
             </Link>
-            <p className='text-xs uppercase tracking-[0.16em] text-[#FAF9F6]/60'>
+            <p className='text-[11px] sm:text-xs uppercase tracking-[0.16em] text-[#FAF9F6]/60'>
               Wear Your Vibe.
             </p>
-            <p className='max-w-sm text-sm text-[#FAF9F6]/70 leading-relaxed'>
+            <p className='max-w-sm text-xs sm:text-sm text-[#FAF9F6]/70 leading-relaxed'>
               Independent Indian streetwear label. Drop 001 features five
               oversized silhouettes engineered for everyday comfort and bold
               restraint.
             </p>
           </div>
 
-          <div className='space-y-3'>
-            <h3 className='text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]'>
+          <div className='space-y-2 md:space-y-3'>
+            <h3 className='text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]'>
               Explore
             </h3>
-            <ul className='space-y-2.5 text-sm text-[#FAF9F6]/70'>
+            <ul className='space-y-1.5 md:space-y-2.5 text-[13px] sm:text-sm text-[#FAF9F6]/70'>
               <li>
                 <Link to='/shop' className='hover:text-[#FAF9F6] transition-colors'>
                   Shop Drop 001
@@ -52,11 +59,11 @@ const Footer = () => {
             </ul>
           </div>
 
-          <div className='space-y-3'>
-            <h3 className='text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]'>
+          <div className='space-y-2 md:space-y-3'>
+            <h3 className='text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF9F6]'>
               Policies
             </h3>
-            <ul className='space-y-2.5 text-sm text-[#FAF9F6]/70'>
+            <ul className='space-y-1.5 md:space-y-2.5 text-[13px] sm:text-sm text-[#FAF9F6]/70'>
               <li>
                 <Link to='/shipping-policy' className='hover:text-[#FAF9F6] transition-colors'>
                   Shipping Policy
@@ -81,7 +88,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className='mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-[#FAF9F6]/60 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='mt-7 pt-4 md:mt-12 md:pt-6 flex flex-col gap-1.5 md:gap-3 border-t border-white/15 text-[11px] sm:text-xs text-[#FAF9F6]/60 sm:flex-row sm:items-center sm:justify-between'>
           <p>&copy; {currentYear} Swaggin. All rights reserved.</p>
           <p>All prices displayed in Indian Rupees (INR).</p>
         </div>

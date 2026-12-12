@@ -282,6 +282,9 @@
   .z-50 {
     z-index: 50;
   }
+  .col-span-2 {
+    grid-column: span 2 / span 2;
+  }
   .mx-auto {
     margin-inline: auto;
   }
@@ -320,9 +323,6 @@
   }
   .mt-10 {
     margin-top: calc(var(--spacing) * 10);
-  }
-  .mt-12 {
-    margin-top: calc(var(--spacing) * 12);
   }
   .mt-16 {
     margin-top: calc(var(--spacing) * 16);
@@ -392,6 +392,9 @@
   }
   .h-5 {
     height: calc(var(--spacing) * 5);
+  }
+  .h-6 {
+    height: calc(var(--spacing) * 6);
   }
   .h-7 {
     height: calc(var(--spacing) * 7);
@@ -826,8 +829,14 @@
   .gap-x-4 {
     column-gap: calc(var(--spacing) * 4);
   }
+  .gap-x-6 {
+    column-gap: calc(var(--spacing) * 6);
+  }
   .gap-y-1 {
     row-gap: var(--spacing);
+  }
+  .gap-y-6 {
+    row-gap: calc(var(--spacing) * 6);
   }
   .gap-y-8 {
     row-gap: calc(var(--spacing) * 8);
@@ -1105,6 +1114,9 @@
   .fill-\[\#171717\] {
     fill: #171717;
   }
+  .object-contain {
+    object-fit: contain;
+  }
   .object-cover {
     object-fit: cover;
   }
@@ -1340,6 +1352,9 @@
   }
   .text-\[11px\] {
     font-size: 11px;
+  }
+  .text-\[13px\] {
+    font-size: 13px;
   }
   .text-\[clamp\(1\.85rem\,4\.8vw\,4\.5rem\)\] {
     font-size: clamp(1.85rem, 4.8vw, 4.5rem);
@@ -1726,6 +1741,9 @@
     .hover\:opacity-80:hover {
       opacity: 80%;
     }
+    .hover\:opacity-85:hover {
+      opacity: 85%;
+    }
     .hover\:opacity-90:hover {
       opacity: 90%;
     }
@@ -1814,6 +1832,9 @@
     }
     .sm\:h-6 {
       height: calc(var(--spacing) * 6);
+    }
+    .sm\:h-7 {
+      height: calc(var(--spacing) * 7);
     }
     .sm\:h-16 {
       height: calc(var(--spacing) * 16);
@@ -1934,10 +1955,6 @@
     .sm\:text-left {
       text-align: left;
     }
-    .sm\:text-2xl {
-      font-size: var(--text-2xl);
-      line-height: var(--tw-leading, var(--text-2xl--line-height));
-    }
     .sm\:text-3xl {
       font-size: var(--text-3xl);
       line-height: var(--tw-leading, var(--text-3xl--line-height));
@@ -2001,9 +2018,6 @@
     .md\:bottom-0 {
       bottom: 0px;
     }
-    .md\:col-span-2 {
-      grid-column: span 2 / span 2;
-    }
     .md\:col-span-3 {
       grid-column: span 3 / span 3;
     }
@@ -2018,6 +2032,9 @@
     }
     .md\:mt-10 {
       margin-top: calc(var(--spacing) * 10);
+    }
+    .md\:mt-12 {
+      margin-top: calc(var(--spacing) * 12);
     }
     .md\:mt-20 {
       margin-top: calc(var(--spacing) * 20);
@@ -2073,6 +2090,22 @@
     .md\:justify-between {
       justify-content: space-between;
     }
+    .md\:gap-3 {
+      gap: calc(var(--spacing) * 3);
+    }
+    .md\:gap-10 {
+      gap: calc(var(--spacing) * 10);
+    }
+    :where(.md\:space-y-2\.5 > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)));
+    }
+    :where(.md\:space-y-3 > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
+    }
     :where(.md\:divide-x > :not(:last-child)) {
       --tw-divide-x-reverse: 0;
       border-inline-style: var(--tw-border-style);
@@ -2097,6 +2130,12 @@
     }
     .md\:py-8 {
       padding-block: calc(var(--spacing) * 8);
+    }
+    .md\:py-14 {
+      padding-block: calc(var(--spacing) * 14);
+    }
+    .md\:pt-6 {
+      padding-top: calc(var(--spacing) * 6);
     }
     .md\:pt-16 {
       padding-top: calc(var(--spacing) * 16);

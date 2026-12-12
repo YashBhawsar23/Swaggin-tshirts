@@ -155,9 +155,16 @@ const Header = () => {
           {/* Center: Swaggin Wordmark (true centered column) */}
           <Link
             to='/'
-            className='justify-self-center font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.22em] text-[#171717] transition-opacity hover:opacity-80'
+            aria-label='SWAGGIN Home'
+            className='justify-self-center inline-flex items-center transition-opacity hover:opacity-80'
           >
-            SWAGGIN
+            <img
+              src='/images/brand/wordmark-dark.webp'
+              alt='SWAGGIN'
+              width={640}
+              height={153}
+              className='h-6 sm:h-7 w-auto object-contain'
+            />
           </Link>
 
           {/* Right: Unified Actions */}
@@ -326,9 +333,13 @@ const Header = () => {
           <div className='relative z-10 flex h-full w-80 max-w-[85vw] flex-col justify-between bg-[#FAF9F6] p-6 shadow-2xl overflow-y-auto'>
             <div>
               <div className='flex items-center justify-between border-b border-[#E5E5E5] pb-4'>
-                <span className='font-display text-lg font-bold uppercase tracking-[0.22em] text-[#171717]'>
-                  SWAGGIN
-                </span>
+                <img
+                  src='/images/brand/wordmark-dark.webp'
+                  alt='SWAGGIN'
+                  width={640}
+                  height={153}
+                  className='h-5 w-auto object-contain'
+                />
                 <button
                   type='button'
                   onClick={() => setMobileMenuOpen(false)}
